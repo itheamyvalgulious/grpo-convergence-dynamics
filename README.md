@@ -56,3 +56,17 @@ $$
   - [`proof/30-positive-stochastic-rates-infinite-context.md`](proof/30-positive-stochastic-rates-infinite-context.md)（引理/定理 30.1–30.11：无限上下文小批量 $B$ 的 $\alpha>1$ 普适不可能性、样本 std 固定步长零噪声地板超鞅性与非渐近双侧 $\Theta(1/(\eta\sqrt{G-1}\,n))$ 包络、衰减步长总体 std 最优率 $\Theta(n^{-1})$ 统一、无限连续上下文三档间隔尾速率谱 $\Theta(t^{-1})/\Theta((\log t)^\nu/t)/\Theta(t^{-\nu/(\nu+2)})$ 与全局非渐近驻点界）
   - [`proof/31-apriori-assumptions-infinite-basins-rkhs.md`](proof/31-apriori-assumptions-infinite-basins-rkhs.md)（引理/定理 31.1–31.13：九类中间假设全面先验化、NPG 全空间免球界、Lindeberg 条件 `(L)` 充要三分、对称池 SOS 恒等式与精确代数上确界 $\gamma_\infty=\sqrt{\frac{15+7\sqrt{7}}{32}}$、不可数分簇上下文尺度擦除盆地与 $\theta(0)=0$ 先验判据、无穷维 RKHS $\mathcal H_k$ 核积分符号律与免 $\mathcal U_{\rm col}$ 连续二元坍缩）
 - **一键校验**：`python3 experiments/r40_infinite_apriori_verify_all.py`（依次执行 `r36_fa_verify_all.py` 与 `r37`–`r39`，校验新旧全部 DAG 拓扑无环、冻结文件 MD5 与报告小数逐字对齐）
+
+## Lean 4 (`v4.35.0` + Mathlib4) 全仓库机器形式化交付索引
+
+- **工程目录与总览**：[`lean/README.md`](lean/README.md)（共 **16,281 行** Lean 4 代码、**171** 个形式化定义/结构、**339** 条公开定理与引理，**0 `sorry`、0 `admit`、0 自定义 `axiom`**）
+- **顶层入口与八大形式化模块**：
+  - [`lean/GRPO.lean`](lean/GRPO.lean) & [`lean/GRPO/Prelude.lean`](lean/GRPO/Prelude.lean)（顶层汇总与公共算子基础）
+  - [`lean/GRPO/SignLaw.lean`](lean/GRPO/SignLaw.lean)（群组基线漂移、Tabular/PSD/Bochner 符号律、$120^\circ$ 证书、等角池闭式律、离散两项界与两类无限状态 MDP）
+  - [`lean/GRPO/SafetyCone.lean`](lean/GRPO/SafetyCone.lean)（双曲合同惯性恒等式、谱/Gershgorin/余正定判据、$|\mathcal Q|$-无关积分 CV 安全界与最小有限见证 $K_{\min}(d)=d+1$）
+  - [`lean/GRPO/SampleBias.lean`](lean/GRPO/SampleBias.lean)（FA 逐路径协方差恒等式与 NPG 非负性、有限 $G$ 四指标协方差、群等变符号迁移、$G=3$ 反转证书、二值 RLVR $G\in\{2,3\}$ 精确免疫相变与 $K=2$ 指数坍缩带）
+  - [`lean/GRPO/BoundaryBasins.lean`](lean/GRPO/BoundaryBasins.lean)（边界吹起与正性判据结构性失明、one-hot 显式 Lyapunov 下降、无界尺度擦除、对称池 SOS 恒等式、$\gamma_\infty=\sqrt{\frac{15+7\sqrt 7}{32}}<\sqrt{1.05}$ 紧化与特征预处理全图盆地）
+  - [`lean/GRPO/StochasticRates.lean`](lean/GRPO/StochasticRates.lean)（无限上下文小批量冻结界与 $\alpha>1$ 测度论自相似不可能性、残差全局 Hessian 界、`(P)` 噪声地板 vs `(S)` 零地板真超鞅、非渐近双侧 $\Theta(1/(\eta\sqrt{G-1}\,n))$ 随机期望夹逼界、$\beta^\star=\frac12$ 最优衰减率统一、Tsybakov 尾次线性幂律与全局驻点界）
+  - [`lean/GRPO/StatisticalMinimax.lean`](lean/GRPO/StatisticalMinimax.lean)（$|\mathcal A|$-无关与 $G$-无关逐路径 Cauchy–Schwarz 界与 Fisher 迹上界、镜像分辨率与临界步长、离散 Pinsker 与 $d$-维 Assouad 超立方体 Minimax 下界及值差距分离）
+  - [`lean/GRPO/AprioriAssumptions.lean`](lean/GRPO/AprioriAssumptions.lean)（Popoviciu 跨度界与 NPG 全空间免球先验梯度相关性、双采样先验圆锥紧充要阈值、KL 紧球半径与先验 PL、Lindeberg 调和发散引理、无穷维高斯/余弦 RKHS 反学习见证与免 $\mathcal U_{\rm col}$ 全局二元坍缩）
+- **一键内核级公理审计**：`python3 experiments/r41_lean_verify_all.py`（执行 `lake build` 并对全部 339 条公开定理逐一运行 Lean 4 内核 `#print axioms` 校验，存档于 [`experiments/r41_lean_verify_all.out`](experiments/r41_lean_verify_all.out)）
