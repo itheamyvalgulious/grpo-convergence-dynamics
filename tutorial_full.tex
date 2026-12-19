@@ -1,0 +1,945 @@
+\documentclass[10.5pt,a4paper,UTF8,fontset=fandol]{ctexart}
+
+\usepackage[margin=2.1cm,top=2.3cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,parsep=1pt,topsep=3pt,leftmargin=1.6em}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=teal!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={GRPO 收敛性动力学与形式化全景教程},
+  pdfauthor={GRPO Convergence Dynamics}
+}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small GRPO 收敛性动力学与形式化全景教程（大二数学系导读版）}
+\fancyhead[R]{\small 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% 颜色定义
+\definecolor{thmblue}{RGB}{30,64,125}
+\definecolor{prereqamber}{RGB}{170,100,15}
+\definecolor{intuitcyan}{RGB}{20,105,135}
+\definecolor{bridgeteal}{RGB}{18,118,95}
+\definecolor{boundred}{RGB}{155,40,45}
+\definecolor{leangray}{RGB}{65,75,90}
+
+% 五类可跨页教学框
+\newtcolorbox{thmcard}[1]{
+  breakable,
+  colback=blue!3!white,
+  colframe=thmblue,
+  fonttitle=\bfseries\small,
+  title={定理在做什么：#1},
+  arc=2pt,
+  boxrule=0.7pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=6pt,after skip=5pt
+}
+
+\newtcolorbox{prereq}[1][前置结论与依赖链]{
+  breakable,
+  colback=orange!4!white,
+  colframe=prereqamber,
+  fonttitle=\bfseries\small,
+  title={#1},
+  arc=2pt,
+  boxrule=0.6pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=4pt,after skip=6pt
+}
+
+\newtcolorbox{intuition}[1][大二视角直觉]{
+  breakable,
+  colback=cyan!4!white,
+  colframe=intuitcyan,
+  fonttitle=\bfseries\small,
+  title={#1},
+  arc=2pt,
+  boxrule=0.6pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=4pt,after skip=5pt
+}
+
+\newtcolorbox{bridge}[1][理论衔接]{
+  breakable,
+  colback=teal!4!white,
+  colframe=bridgeteal,
+  fonttitle=\bfseries\small,
+  title={#1},
+  arc=2pt,
+  boxrule=0.6pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=5pt,after skip=5pt
+}
+
+\newtcolorbox{boundary}[1][理论适用边界（不声称什么）]{
+  breakable,
+  colback=red!3!white,
+  colframe=boundred,
+  fonttitle=\bfseries\small,
+  title={#1},
+  arc=2pt,
+  boxrule=0.6pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=5pt,after skip=5pt
+}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\CV}{\mathrm{CV}}
+\newcommand{\KL}{\mathrm{KL}}
+
+\begin{document}
+
+%======================================================================
+% 封面
+%======================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\small\color{thmblue}\textsc{GRPO Convergence Dynamics: Analytical Theory \& Lean 4 Formalization}\par}
+  \vspace{0.8cm}
+  {\LARGE\bfseries GRPO 收敛性动力学与形式化全景教程\par}
+  \vspace{0.45cm}
+  {\large\color{black!75} ——从一般测度空间与无穷维流到随机最优率统一及 Lean 4 零 \texttt{sorry} 证明\par}
+  \vspace{1.1cm}
+  \begin{tcolorbox}[colback=blue!3!white,colframe=thmblue,width=0.9\textwidth,arc=3pt,boxrule=0.8pt]
+    \centering
+    \textbf{面向对象：数学系大二本科生}\\[4pt]
+    \small 已学过《数学分析》《高等代数 / 线性代数》《常微分方程初阶》与《概率论基础》即可顺畅通读。\\[4pt]
+    \textbf{阅读目标：}跳过繁琐放缩细节，直接掌握\\[2pt]
+    (1) \textbf{每个最终定理在说什么}；\quad
+    (2) \textbf{它依赖哪些经典数学与内部前置定理}；\quad
+    (3) \textbf{六大理论支柱如何构成闭环}。
+  \end{tcolorbox}
+  \vspace{1.0cm}
+  \begin{flushleft}
+  \small
+  \textbf{核心逻辑架构（按最终定理体系组织，以一般化强结论统领特例）：}
+  \begin{enumerate}
+    \item \textbf{模块一：一般符号律与反学习充要刻画}——建立在任意概率上下文空间 $(\mathcal Q,\mu)$ 与可分 Hilbert 参数空间 $\mathcal H$（含无穷维 RKHS 与两类无限状态 MDP）上的算子符号律，给出反学习存在性的五重充要等价、最小见证基数 $K_{\min}=r_{\rm eff}+1$ 与先验安全判据；有限 $K$、Tabular 与 $120^\circ$ 反例作为特例与见证出现。
+    \item \textbf{模块二：边界奇异吹起、吸引盆地与自回归序列}——揭示 $\sigma_q=\Theta(\sqrt\varepsilon)$ 引起的平滑 FA 异质 Margin 幂律谱与局部正性判据“结构性失明”；给出 $120^\circ$ 全局闭环、不可数分簇全图吸引盆地（含精确 SOS 恒等式 $\gamma_\infty$），以及全参数共享自回归序列的精确分解。
+    \item \textbf{模块三：样本标准差偏差、二值免疫相变与坍缩锥}——刻画 FA 逐路径进度与 $O(1/G)$ 偏度旋转，证明纯 $\{0,1\}$ 二值 RLVR 在 $G\in\{2,3\}$ 下对任意网络架构全局零反学习（畸变自 $G=4$ 开启），并揭示一般 $(K,d)$ 二元守恒坍缩锥、Poisson $\Theta(1/G)$ 标度及连续五相图。
+    \item \textbf{模块四：真实有限 $G$ 随机过程与 $\Theta(n^{-1})$ 统一主理论}——证明无限上下文小批量下 $\alpha>1$ 律的普适不可能性；阐明固定步长 $(S)$ 因 $k=0$ 自动静默实现零噪声地板超鞅与双侧 $\Theta(n^{-1})$ 包络，并与衰减步长 $(P)$ 在 $\beta^\star=1/2$ 处一同统一于最优随机率 $\Theta(n^{-1})$，揭示连续间隔尾的三档速率谱。
+    \item \textbf{模块五：良性区的信息论统计下界}——建立 $|A|$-无关与 $G$-无关的 Fisher 迹二阶矩界，并通过 $d$ 维 Assouad 超立方体下界证明逐题归一化因擦除尺度信息而付出的本质样本代价。
+    \item \textbf{模块六：Lean 4 零 \texttt{sorry} 机器形式化验证}——用 8 个 Lean 4 (\texttt{v4.35.0} + Mathlib4) 模块（16,281 行代码、339 条公开定理）对整套理论进行内核公理审计。
+  \end{enumerate}
+  \end{flushleft}
+  \vfill
+  {\small 基于仓库 \texttt{grpo-convergence-dynamics} 全量理论与形式化代码梳理}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+% 导读与概念词典
+%======================================================================
+\section*{致大二同学的阅读指南与概念词典}
+\addcontentsline{toc}{section}{致大二同学的阅读指南与概念词典}
+
+读一篇现代机器学习理论论文时，大二同学最容易被两堵墙挡住：一堵墙是工程与高阶数学黑话，另一堵墙是证明里的海量放缩不等式。本教程按\textbf{最终交付论文的自然逻辑顺序}组织全篇：凡是已有一般化强结论的地方，我们直接讲述最强定理，把 Tabular 或有限维特例作为推论与直觉见证放在后面；同时完全跳过冗长计算，只讲清每个定理\textbf{在做什么}、\textbf{踩在哪些前置结论上}以及\textbf{为什么下一步需要它}。
+
+\begin{intuition}[如何高效阅读本教程]
+  每遇到一个核心定理块，请盯住三个问题：
+  \begin{enumerate}
+    \item \textbf{它在回答什么问题？}（看蓝框「定理在做什么」）
+    \item \textbf{它站在谁的肩膀上？}（看橙框「前置结论与依赖链」——上半部分是你学过的经典数学工具，下半部分是本理论的前置命题）
+    \item \textbf{它为什么引出下一节？}（看绿框「理论衔接」）
+  \end{enumerate}
+\end{intuition}
+
+下表把正文出现的 10 个核心术语翻译成大二本科生熟悉的标准数学语言：
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+\textbf{术语} & \textbf{大二数学等价翻译} & \textbf{在本理论中的作用} \\
+\midrule
+\textbf{概率单纯形 $\Delta_A$ 与 Softmax} & 满足 $\pi_a\ge 0,\sum_a\pi_a=1$ 的向量空间；映射 $\pi_a(z)=e^{z_a}/\sum_b e^{z_b}$ 将 $\R^A$ 映入开单纯形内部。 & 参数 $\theta$ 跑在参数空间，策略分布 $\pi_\theta$ 跑在单纯形内；顶点 $e_a$ 代表概率为 $1$ 的确定性策略。 \\[1.5pt]
+\textbf{REINFORCE 策略梯度} & 对期望目标 $J(\theta)=\E_{a\sim\pi_\theta}[r(a)]$ 求导，利用 $\nabla\pi = \pi\nabla\log\pi$ 把求导化为采样期望。 & 真实爬坡方向 $\nabla J(\theta)$，减去任意与动作无关的 baseline 不改期望。 \\[1.5pt]
+\textbf{MDP（马尔可夫决策过程）} & 带控制选择的随机转移过程：在状态 $s$ 选动作 $a$，按转移核跳到新状态，累积奖励。 & 单步决定是 bandit；有限步生成句子是序列结局 MDP；无限步加折扣是折扣 MDP。 \\[1.5pt]
+\textbf{Fisher 信息算子 $F(\theta)$ / NPG} & 衡量“参数微调时概率分布变化多少”的度量矩阵 $F=\E[\nabla\log\pi\,\nabla\log\pi^\top]$；NPG 即做预条件 $P=F^\dagger$（伪逆）。 & 在单步 Tabular 下即投影阵 $\Pi=\operatorname{diag}(\pi)-\pi\pi^\top$；在函数逼近下用于对齐参数几何。 \\[1.5pt]
+\textbf{非保守向量场} & 类似二维旋涡场 $(-y,x)$，微分形式不闭（$\dd\beta\neq 0$），不存在任何标量势函数 $V$ 使 $F=\nabla V$。 & 除以随策略变化的标准差 $\sigma_q(\theta)$ 后，更新场不再对应任何全局目标函数。 \\[1.5pt]
+\textbf{球面吹起（Blow-up）} & 数分里研究 $0/0$ 奇点的极坐标/球面换元：拆成径向残差 $\varepsilon=1-\pi_a$ 与切向方向 $y=\pi_{-a}/\varepsilon$。 & 顶点附近 $\sigma_q=\Theta(\sqrt\varepsilon)$ 趋零，向量场奇异，吹起后才能判别稳定性与速度。 \\[1.5pt]
+\textbf{Lyapunov 函数} & 广义能量函数 $\mathcal L(y)$：沿动力系统满足 $\dot{\mathcal L}\le 0$ 即可锁死轨迹流向，排除周期轨。 & 用于在任意动作数下纯解析证明吹起图上的全局吸引性。 \\[1.5pt]
+\textbf{鞅、超鞅与停时} & 公平随机过程叫鞅（$\E[\Delta X|\mathcal F_n]=0$）；平均下降叫超鞅（$\le 0$）；满足特定条件的随机时刻叫停时。 & 真实有限样本 GRPO 是随机链，非渐近收敛率全靠超鞅与 Ville 不等式控制。 \\[1.5pt]
+\textbf{Bochner 积分与 RKHS} & 把实值积分推广到 Hilbert 空间向量值函数；RKHS 是由正定核 $k(q,q')$ 生成的无穷维内积函数空间。 & 用于在连续无限上下文空间与无穷维神经网络极限下统一陈述符号律。 \\[1.5pt]
+\textbf{KL、Pinsker 与 Assouad} & $\KL$ 散度刻画分布差异；Pinsker 用 $\KL$ 控制全变差距离；Assouad 把多维辨识下界化为超立方体邻点对比。 & 用于证明信息论下界：即使在完全不走反的良性区，归一化仍会损失样本效率。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+此外，\textbf{Lean 4 形式化验证}是最严苛的“机器裁判”：把定理与证明写成受类型检查的程序，只要编译通过且 \texttt{\#print axioms} 不含 \texttt{sorryAx}，就在标准数学公理下彻底杜绝笔误或量词漏洞。
+
+\newpage
+
+%======================================================================
+\section{问题设定与理论逻辑全景}
+%======================================================================
+
+\subsection{一般设定：从无限上下文空间到平滑参数化策略}
+
+考虑带可验证标量奖励的强化学习（RLVR）问题。设上下文（prompt）空间为任意概率空间 $(\mathcal Q,\Sigma_{\mathcal Q},\mu)$，对每个上下文 $q\in\mathcal Q$，其动作空间为可测空间 $(\mathcal A_q,\Sigma_{\mathcal A_q},\nu_q)$，标量奖励为 $r_q:\mathcal A_q\to\R$。策略 $\pi_\theta(\cdot\mid q)$ 由实可分 Hilbert 空间 $\mathcal H$ 中的参数 $\theta\in\mathcal H$ 平滑参数化（涵盖有限维 $\theta\in\R^d$ 的神经网络 / 线性 Softmax、无穷维 RKHS，以及作为最简特例的共享 Tabular Softmax $\pi_\theta(a)\propto e^{\theta_a}$）。
+
+单题期望回报为 $J_q(\theta)=\E_{a\sim\pi_\theta(\cdot\mid q)}[r_q(a)]$，整体真实优化目标是加权期望总分：
+\[
+  J(\theta) = \int_{\mathcal Q} J_q(\theta)\,\dd\mu(q).
+\]
+在每轮采样步 $n$，算法按分布 $\mu$ 抽取小批量上下文 $q$，并对每道题独立同分布地采样 $G\ge 2$ 个回答 $a_{q,1},\dots,a_{q,G}\stackrel{\text{i.i.d.}}{\sim}\pi_\theta(\cdot\mid q)$，记录分数 $R_{q,i}=r_q(a_{q,i})$，计算组内均值与样本标准差：
+\[
+  \bar R_q = \frac{1}{G}\sum_{i=1}^G R_{q,i}, \qquad
+  s_q = \sqrt{\frac{1}{G}\sum_{i=1}^G (R_{q,i}-\bar R_q)^2 + \delta^2},
+\]
+再配合预条件算子 $P(\theta)\in\mathcal L_+(\mathcal H)$（如恒等算子 $I$ 对应普通 SGD，或 Fisher 伪逆 $F(\theta)^\dagger$ 对应 NPG），给出单题估计量 $\hat g_q = w_q\cdot\frac1G\sum_{i=1}^G (R_{q,i}-\bar R_q)\nabla_\theta\log\pi_\theta(a_{q,i}\mid q)$ 与参数更新 $\theta_{n+1}=\theta_n + \eta P(\theta_n)\hat g$。
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.3cm}p{3.4cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+\textbf{算法变体} & \textbf{分母权重 $w_q$} & \textbf{核心数学性质} \\
+\midrule
+\textbf{Standard GRPO (S)} & $w_q = 1/s_q$（$s_q=0$ 时置零） & 实际运行的算法：每题各自除自己的样本标准差，强非线性且组内全同即静默冻结。 \\
+\textbf{Population GRPO (P)} & $w_q = 1/\sigma_q$（总体 std） & 理想理论参照：分母换作当前策略下该题的真实分布总体标准差 $\sigma_q=\mathrm{sd}_{\pi_\theta}(r_q)$。 \\
+\textbf{Dr.\ GRPO} & $w_q = 1$（不除标准差） & 无偏（缩放 $\kappa_G$）于真实梯度 $\nabla J$，不扭曲方向。 \\
+\textbf{Global-Std (REINFORCE++)} & $w_q = 1/s_{\mathrm{glob}}$ & 所有题目共用同一全局合并标准差，保留跨题分值尺度，不扭曲方向。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{核心转念：1 道题 vs 多道题，步长 vs 几何}
+
+工程上常把除以 $s_q$ 当作“按题目自动调平学习率的良性预条件”。但数学分析的起点在于一个简单反问：\emph{为什么把 $K$ 道题绑成一道超级大题（共用唯一总标准差 $\sigma_{\mathrm{total}}$）与真正的 GRPO 有天壤之别？}
+
+在 $(P)$ 模型下对比真实梯度与期望更新（记 $\kappa_G := 1-\frac{1}{G}$）：
+\[
+  \E[\hat g] = \kappa_G \int_{\mathcal Q} \frac{\nabla_\theta J_q(\theta)}{\sigma_q(\theta)}\,\dd\mu(q)
+  \quad\text{vs.}\quad
+  \nabla_\theta J(\theta) = \int_{\mathcal Q} \nabla_\theta J_q(\theta)\,\dd\mu(q).
+\]
+
+\begin{intuition}[理论的核心转念：它不再是梯度场]
+  只要仔细看分母 $\sigma_q(\theta)$，就会立刻抓住两个本质事实：
+  \begin{enumerate}
+    \item \textbf{尺度异质导致方向拧反}：各题的 $\sigma_q$ 不相等时，大尺度题被 $1/\sigma_q$ 严重压缩，小尺度题被放大，合成的期望向量 $\E[\hat g]$ 可以和真实梯度 $\nabla J$ 形成超过 $90^\circ$ 的钝角——优化不是变慢，而是朝反方向下坡！
+    \item \textbf{非保守场（无全局目标函数）}：$\sigma_q(\theta)$ 随参数 $\theta$ 实时变动，更新场在微分几何上不可积（$\dd\beta \neq 0$），一般不存在任何标量势函数，甚至能产生环流或把总分越推越低。
+  \end{enumerate}
+\end{intuition}
+
+\subsection{全篇理论逻辑架构全景}
+
+围绕“非保守几何究竟造成什么动力学与统计后果”，整套理论展开为五大相互咬合的分析支柱，并由 Lean 4 形式化内核提供底层逻辑保证（图~\ref{fig:arch}）。
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  pbox/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!6, thick, text width=3.15cm, minimum height=2.5cm, align=left, font=\scriptsize, inner sep=4pt},
+  topbox/.style={rectangle, rounded corners=3pt, draw=thmblue, fill=blue!5, thick, align=center, font=\scriptsize, inner sep=5pt},
+  leanbox/.style={rectangle, rounded corners=3pt, draw=leangray, fill=gray!7, thick, text width=14.8cm, align=center, font=\scriptsize, inner sep=5pt},
+  arr/.style={->, thick, draw=black!60}
+]
+  \node[topbox] (root) at (0, 3.0) {\begin{tabular}{@{}c@{}}
+    \textbf{问题核心：逐题方差归一化 $w_q = 1/\sigma_q(\theta)$（或 $1/s_q$）的非保守几何与样本统计代价}\\
+    $\E[\hat g] = \kappa_G \int \frac{\nabla J_q}{\sigma_q}\,\dd\mu(q)$ 与 $\nabla J = \int \nabla J_q\,\dd\mu(q)$ 出现分歧
+  \end{tabular}};
+
+  \node[pbox=thmblue] (p1) at (-6.8, 0.3) {\textbf{第 2 章：符号律与安全域}\\[2pt]
+    • Hilbert 算子符号律 $Q^P$\\
+    • 无限状态 MDP 与 RKHS\\
+    • 五重充要与 $K_{\min}=r_{\rm eff}+1$\\
+    • 先验圆锥与有效秩余维};
+
+  \node[pbox=bridgeteal] (p2) at (-3.4, 0.3) {\textbf{第 3 章：边界与吸引盆地}\\[2pt]
+    • 平滑 FA 吹起与幂律谱\\
+    • 正性判据结构性失明\\
+    • $120^\circ$ 全局闭环与分簇盆地\\
+    • SOS 恒等式 $\gamma_\infty$ 与序列 O-6};
+
+  \node[pbox=prereqamber] (p3) at (0.0, 0.3) {\textbf{第 4 章：样本方差与二值}\\[2pt]
+    • 逐路径与 NPG 分离\\
+    • $O(1/G)$ 旋转与 $G=3$ 反转\\
+    • 纯 $\{0,1\}$ 在 $G\in\{2,3\}$ 免疫\\
+    • Poisson 坍缩与五相图};
+
+  \node[pbox=boundred] (p4) at (3.4, 0.3) {\textbf{第 5 章：随机收敛与率统一}\\[2pt]
+    • 小批量冻结 $\alpha>1$ 不可能\\
+    • $(P)$ 卡死地板 vs $(S)$ 零地板\\
+    • 双侧 $\Theta(n^{-1})$ 夹逼与统一\\
+    • 连续三档间隔尾速率谱};
+
+  \node[pbox=intuitcyan] (p5) at (6.8, 0.3) {\textbf{第 6 章：信息论统计极限}\\[2pt]
+    • $|A|$-无关 Fisher 迹二阶矩界\\
+    • 良性区开关模型 $\mathcal P_d$\\
+    • $d$ 维 Assouad 下界\\
+    • $\Omega(d\gamma^{-2})$ vs $O(d\log d)$};
+
+  \node[leanbox] (lean) at (0, -2.2) {\textbf{第 7 章：Lean 4 (\texttt{v4.35.0} + Mathlib4) 全量机器形式化验证底座}\\
+    8 个模块 | 16,281 行代码 | 171 个定义/结构 | 339 条公开定理 | 0 \texttt{sorryAx} | 仅依赖三大经典公理};
+
+  \draw[arr] (root.south) -- ++(0,-0.35) -| (p1.north);
+  \draw[arr] (root.south) -- ++(0,-0.35) -| (p2.north);
+  \draw[arr] (root.south) -- (p3.north);
+  \draw[arr] (root.south) -- ++(0,-0.35) -| (p4.north);
+  \draw[arr] (root.south) -- ++(0,-0.35) -| (p5.north);
+
+  \draw[arr] (p1.south) -- (p1.south |- lean.north);
+  \draw[arr] (p2.south) -- (p2.south |- lean.north);
+  \draw[arr] (p3.south) -- (p3.south |- lean.north);
+  \draw[arr] (p4.south) -- (p4.south |- lean.north);
+  \draw[arr] (p5.south) -- (p5.south |- lean.north);
+\end{tikzpicture}
+}
+\caption{全篇理论逻辑架构与 Lean 4 形式化验证全景图}
+\label{fig:arch}
+\end{figure}
+
+\newpage
+
+%======================================================================
+\section{符号律、安全域与反学习的充要刻画}
+%======================================================================
+
+本章回答静态与局部几何层面的根本问题：\textbf{在一般测度空间与参数空间中，期望更新究竟在什么条件下会降低真实总分 $J$？存在反学习的精确充要条件与最小反例规模是什么？}
+
+\subsection{普适算子符号律与协方差分解}
+
+度量期望流 $\dot\theta = P(\theta)\E[\hat g]$ 对总分 $J$ 的瞬时推进，只需计算方向导数 $Q^P(\theta;\mu) := \langle \nabla_\theta J(\theta), P(\theta)\E[\hat g]\rangle$。
+
+\begin{thmcard}{一般测度空间与可分 Hilbert 空间的算子符号律（定理 29.1 \& 命题 29.4）}
+  设 $(\mathcal Q,\Sigma_{\mathcal Q},\mu)$ 为任意概率空间，$\theta\in\mathcal H$（可分 Hilbert 空间），$P(\theta)\in\mathcal L_+(\mathcal H)$。记归一化梯度方向 $u_q(\theta)=\nabla_\theta J_q(\theta)/\sigma_q(\theta)\in\mathcal H$。定义 Hilbert--Schmidt 合成算子 $\mathcal U_P: L^2(\mu)\to\mathcal H,\ f\mapsto \int_{\mathcal Q} f(q) P(\theta)^{1/2} u_q(\theta)\,\dd\mu(q)$ 与半正定迹类核积分算子 $\mathcal M_P = \mathcal U_P^*\mathcal U_P$。则瞬时进展精确满足无维数限制的 \textbf{Bochner 协方差恒等式}：
+  \[
+    \frac{1}{\kappa_G} Q^P(\theta;\mu)
+    = \langle \mathcal D_\sigma \mathbf 1, \mathcal M_P \mathbf 1\rangle_{L^2(\mu)}
+    = \E_\mu[\sigma_q]\,\|\E_\mu[u_q]\|_P^2 + \bigl\langle \Cov_\mu(\sigma_q, u_q),\, \E_\mu[u_q]\bigr\rangle_P.
+  \]
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：REINFORCE 对数导数恒等式；有限样本去偏系数 $\kappa_G=1-1/G$；泛函分析中的 Bochner 积分与 Hilbert--Schmidt 迹类算子。
+    \item \textbf{内部前置}：抽象群组基线漂移恒等式 $\E[g_q]=\kappa_G w_q\nabla J_q$（引理 11.1–11.2）。
+  \end{itemize}
+\end{prereq}
+
+这一条统一恒等式直接把有限 $K$ 与 Tabular 全部收入囊中，并立即给出四条核心推论：
+\begin{enumerate}
+  \item \textbf{等尺度无病（推论）}：若 $\sigma_q \equiv \sigma$ 几乎处处相等，则协方差项 $\Cov_\mu(\sigma_q, u_q)=0$，故有 $Q^P=\kappa_G \E_\mu[\sigma]\allowbreak\|\E_\mu[u_q]\|_P^2 \ge 0$ 恒成立。因此\textbf{尺度异质性是反学习的必要条件}。
+  \item \textbf{有限 $K$ 二次型与 $K=2$ 阈值（特例 11.3, 21.1）}：当 $\mu$ 支撑在 $K$ 道题上时，恒等式退化为矩阵二次型 $Q^P = \kappa_G\,\mu^\top D_\sigma M^P \mu$（其中 $D_\sigma=\operatorname{diag}(\sigma_q)$，$M^P_{qr}=\langle u_q, u_r\rangle_P$）。虽然 $M^P$ 对称半正定，但左乘 $D_\sigma$ 破坏对称性，使对称部 $S=\frac12(D_\sigma M^P + M^P D_\sigma)$ 可以不定！当 $K=2$ 时可解出显式充要条件：反学习 $\iff$ 尺度与权重反序\textbf{且}两题方向近乎对径。
+  \item \textbf{等角池闭式直觉（特例 11.3(iv)）}：在 Tabular Softmax 均匀分布下，若 $K$ 个方向两两等角（$\langle v_q, v_r\rangle_\pi=-\frac{1}{K-1}$），二次型彻底化简为
+  \[
+    Q = \kappa_G \frac{K}{(K-1)|A|}\sum_{q=1}^K \mu_q \sigma_q \Bigl(\mu_q - \frac{1}{K}\Bigr).
+  \]
+  记 $\mu_q = \frac{1}{K}+\delta_q$，立得全篇最核心的几何直觉：\textbf{反学习 = 尺度异质 + “高尺度（高方差）的题目恰好被赋予了较小的权重 $\mu_q < 1/K$”}。
+  \item \textbf{$120^\circ$ 开集反学习见证（图~\ref{fig:120deg}）}：取 3 动作、3 题在 $\pi$ 均匀处两两夹角 $120^\circ$（$r_1=(1,-1,0), r_2=(0,1,-1), r_3=(-10,0,10)$），尺度 $\sigma=(3,3,30)$，权重 $\mu=(\frac12,\frac3{10},\frac15)$，得到精确有理数证书 $Q = -\frac{29}{100}\kappa_G < 0$，此时 $\nabla J$ 与 $\E[g]$ 夹角达 $133^\circ$。由连续性，其周围一整个开邻域内每步都会严格降分！
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\linewidth}{!}{%
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+  \draw[gray!25, thin] (-2.8,0) -- (2.8,0);
+  \draw[gray!25, thin] (0,-2.0) -- (0,2.2);
+
+  \draw[->, thick, black!65] (0,0) -- (90:1.55) node[above right, font=\small] {$v_1$ ($\mu_1=0.5, \sigma_1=3$)};
+  \draw[->, thick, black!65] (0,0) -- (210:1.55) node[below left, font=\small] {$v_2$ ($\mu_2=0.3, \sigma_2=3$)};
+  \draw[->, thick, black!65] (0,0) -- (330:1.55) node[below, font=\small] {$v_3$ ($\mu_3=0.2, \sigma_3=30$)};
+
+  \draw[->, ultra thick, blue!70!black] (0,0) -- (120:1.85) node[above left, font=\small\bfseries] {$\E[g] \propto \sum \mu_q v_q$};
+  \draw[->, ultra thick, red!75!black] (0,0) -- (-13:2.05) node[above right, font=\small\bfseries] {$\nabla J = \sum \mu_q \sigma_q v_q$};
+
+  \draw[->, thick, orange!85!black] (-13:0.75) arc (-13:120:0.75);
+  \node[orange!85!black, font=\small\bfseries] at (55:1.02) {$133^\circ$};
+
+  \node[draw=black!30, fill=gray!5, rounded corners=2pt, font=\scriptsize, align=left, anchor=west] at (4.6, 0.45) {
+    \textbf{反学习机制一目了然：}\\
+    $v_3$ 权重 $\mu_3=0.2$ 虽小，但分值尺度\\
+    $\sigma_3=30$ 是另外两题的 10 倍！\\
+    • 真实梯度 $\nabla J$ 听大尺度的话（右下）；\\
+    • GRPO 除以 $\sigma_q$ 抹掉尺度，只听\\
+    \ \ 权重大的 $v_1$ 的话（左上）；\\
+    • 夹角 $133^\circ > 90^\circ$，每步必降分！
+  };
+\end{tikzpicture}
+}
+\caption{$120^\circ$ 冲突池反学习几何见证（$Q=-\frac{29}{100}(1-\frac1G)<0$）}
+\label{fig:120deg}
+\end{figure}
+
+\subsection{向无限状态 MDP 与无穷维 RKHS 的自然延拓}
+
+上述抽象算子符号律无需改变结构，就能直接覆盖多步决策（MDP）与无穷维函数空间：
+
+\begin{thmcard}{两类无限状态 MDP 与无穷维 RKHS 符号律（定理 29.2–29.3, 31.11–31.12）}
+  \begin{enumerate}
+    \item \textbf{连续状态序列结局 MDP（定理 29.2）}：无需假设状态转移核有概率密度！在任意可测状态空间 $\mathcal S$ 上由 Ionescu--Tulcea 定理构造基准测度，未知环境转移概率在策略概率比与 Score $\nabla\log\pi$ 中精确对消，从而精确归约为 $(\mathcal S,\rho_0)$ 上的单步模型；且全参数共享下序列 Fisher 算子保持鞅差分正交可加分解 $F_{s_0}^{\mathrm{tr}}=\sum_h \E[F_{\rm step}(h;\theta)]$.
+    \item \textbf{无限状态折扣 MDP（定理 29.3）}：在折扣访问测度 $d_{\pi_\theta}^\gamma$ 下按逐状态优势标准差归一化时，Bellman 预解算子给出 $\dot J_\gamma = \frac{\kappa_G}{1-\gamma}\langle\mathcal D_\sigma\mathbf 1,\mathcal M_{P,\gamma}\mathbf 1\rangle_{L^2(d_{\pi_\theta}^\gamma)}$。即使单步即时奖励处处有界 $|r(s,a)|\le 1$ 且所有状态单步奖励标准差相等，长视界折扣累积（如 $\gamma=0.9$）仍能内生放大出 10 倍优势标准差差距（$0.8165$ vs $8.1650$），触发 $\dot J_\gamma=-0.088089 < 0$ 的全局折扣回报严格下降。
+    \item \textbf{无穷维 RKHS 核积分流（定理 31.11–31.12）}：当参数 $f\in\mathcal H_k$ 取自核为 $k_{\mathcal Q}(q,q')$ 的无穷维再生核 Hilbert 空间（对应无限宽神经网络 NTK 极限）时，进度泛函化为双线性核积分算子：
+    \[
+      Q(f) = \kappa_G\iint_{\mathcal Q\times\mathcal Q} k_{\mathcal Q}(q,q') w_q(f)\langle\nabla_{\mathcal H_{\mathcal A}} J_q,\nabla_{\mathcal H_{\mathcal A}} J_{q'}\rangle_{\mathcal H_{\mathcal A}}\,\dd\mu(q)\dd\mu(q').
+    \]
+    核解耦或带宽 $\ell\to 0^+$ 时严格无反学习；正带宽跨区耦合下由纯先验核块积分 $I_{++},I_{--},I_{+-}$ 给出开球反学习判据（已在 $\mathcal Q=[-1,1]$ 的高斯 RBF 核与余弦 Mercer 核上给出精确闭式临界点）。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：Ionescu--Tulcea 乘积测度存在定理；马尔可夫过程 Bellman 算子与预解式 $(I-\gamma P^\pi)^{-1}$；再生核 Hilbert 空间（RKHS）与 Mercer 核展开、Fréchet 导数。
+    \item \textbf{内部前置}：定理 29.1（一般 Hilbert 空间 Bochner 协方差符号律）。
+  \end{itemize}
+\end{prereq}
+
+\subsection{反学习存在性的充要刻画、最小见证与先验安全判据}
+
+给定一个一般任务族 $\{(\sigma_q, u_q)\}_{q\in\mathcal Q}$，何时存在某个概率分布 $\mu$ 触发反学习？何时全空间绝对安全？如果只允许使用训练前可直接计算的先验原语，又能判断什么？
+
+\begin{thmcard}{反学习存在性的五重充要刻画、最小见证与先验安全律（定理 29.5–29.9, 31.1）}
+  \begin{enumerate}
+    \item \textbf{反学习存在性的五重充要等价（定理 29.6）}：任取正参考尺度 $c>0$，定义有界双曲尺度系数 $t_q^{(c)} = \frac{\sigma_q - c}{\sigma_q + c}\in(-1,1)$。以下五条严格等价：
+    \begin{itemize}
+      \item[(i)] 存在概率测度 $\mu\in\mathcal P(\mathcal Q)$ 使 $Q^P(\theta;\mu)<0$；\quad (ii) 存在有限支撑离散概率测度使 $Q^P<0$；
+      \item[(iii)] 存在支配概率测度使双曲算子 $\mathcal M_P - \mathcal D_{t^{(c)}}\mathcal M_P\mathcal D_{t^{(c)}}$ 在正锥 $L^2_+$ 上\textbf{违反余正定性}（即 $\|\mathcal U_P\mathbf 1\|_{\mathcal H} < \|\mathcal U_P\mathcal D_{t^{(c)}}\mathbf 1\|_{\mathcal H}$，这直接把有限维矩阵双曲合同 $S\succeq 0\iff M-D_tMD_t\succeq 0$ 推广到无限正锥上）；
+      \item[(iv)] 联合向量凸包 $\conv\{(\sigma_q u_q, u_q)\}\subset\mathcal H\times\mathcal H$ 与开双曲负锥 $\{(w,v):\langle w,v\rangle_P<0\}$ 相交；
+      \item[(v)] 对偶超平面分离不等式在某非零合成漂移方向 $c_{\rm dir}\in\conv\{u_q\}$ 上破缺。
+    \end{itemize}
+    \item \textbf{最小有限支撑见证定理（定理 29.7）}：记有效秩 $r_{\rm eff}=\dim\operatorname{span}\{P^{1/2}u_q:q\in\mathcal Q\}$。通过线性规划（LP）极点压缩与正则 $(d+1)$-单纯形构造证明：见证反学习所需的\textbf{最小有限支撑点数精确等于 $K_{\min}(r_{\rm eff}) = r_{\rm eff} + 1$}（故两点判据 $K=2$ 充要当且仅当 $r_{\rm eff}=1$）。
+    \item \textbf{$|\mathcal Q|$-无关紧 CV 判据与 ReLU 变分阈值（定理 29.5）}：直接利用正锥变分法导出独立于 $|\mathcal Q|$ 与维数的安全充分条件：
+    \[
+      \CV_\mu(\sigma) := \frac{\mathrm{sd}_\mu(\sigma)}{\E_\mu[\sigma]} \le \frac{\|\E_\mu[u_q]\|_P}{\|\Cov_\mu(P^{1/2}u_q)\|_{\rm op}^{1/2}} \implies Q^P(\theta;\mu) \ge 0,
+    \]
+    并在负投影非空时由 $\E_\mu[(\lambda_\star-Y_q)_+ Y_q]=0$ 的唯一正根给出精确充要变异系数阈值 $\tau_{\rm crit}$。
+    \item \textbf{训练前先验安全判据（定理 29.8–29.9, 31.1）}：
+    \begin{itemize}
+      \item \emph{双采样先验圆锥（定理 29.8）}：若特征空间内所有正改进边 $\Delta_q(a,a')(\phi(q,a)-\phi(q,a'))$ 落在半顶角为 $\alpha$ 的圆锥内，则当 $\alpha\le \pi/4$ 时\textbf{全参数空间无条件零反学习（免尺度假设）}；当 $\alpha\in(\pi/4,\pi/2)$ 时，紧充要安全条件为 $\tan\alpha \le \frac{\sqrt\kappa+1}{\sqrt\kappa-1}$（$\kappa=\sigma_{\max}/\sigma_{\min}$）。
+      \item \emph{无穷远射线先验律（定理 29.9）}：沿射线 $\theta=tv\ (t\to\infty)$ 直接由原语特征间隔与奖励差判定无界开锥反学习。
+      \item \emph{NPG 全空间免球先验相关性（定理 31.1）}：在线性可实现奖励下，取自然梯度预条件 $P(\theta)=F(\theta)^\dagger$，无需参数有界球假设即在全空间 $\R^d$ 满足一致梯度相关下界 $Q^{F^\dagger}\ge \frac{\kappa_G}{R_{\rm span}+\delta}\|\nabla J\|_{F^\dagger}^2$（$R_{\rm span}$ 为先验最大奖励跨度）。
+    \end{itemize}
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：矩阵合同与正锥余正定性；LP 基本可行极点定理；KKT 变分法与凸包分离定理；Popoviciu 方差跨度界（$\sigma_q\le R_{\rm span}/2$）与 Moore--Penrose 伪逆。
+    \item \textbf{内部前置}：定理 29.1（符号律协方差恒等式）；双采样对称化恒等式。
+  \end{itemize}
+\end{prereq}
+
+\subsection{动力学三分定理与有效秩余维律}
+
+把标量 $Q^P$ 的正、零、负三种状态翻译为期望流 $\dot\theta = P(\theta)\E[\hat g]$ 的全局动力学行为：
+
+\begin{thmcard}{动力学三分定理、有效秩余维与 KL 先验收敛率（定理 24.1, 31.2–31.3）}
+  \begin{enumerate}
+    \item \textbf{正支（$Q^P \ge c\|\nabla J\|_P^2, c>0$）}：$J$ 单调不减，连续流总平方梯度可积（$\|\nabla J\|_P\to 0$），Euler 离散化给出两项收敛界 $O(\frac{1}{N\eta})+O(\eta)$。若进一步带有 KL 正则项 $\beta>0$，水平集自动锁死在先验紧球 $\overline{B}(\theta_0, R_{\rm KL})$ 内（引理 31.2），直接导出先验 PL 指数 $\alpha\in[1/2,1]$，从而将收敛到逼近邻域的速率升级为指数（$\alpha=1/2$）或多项式 $O(t^{-1/(2\alpha-1)})$（定理 31.3）。
+    \item \textbf{零支（$Q^P = 0$）}：$Q^P=0$ 仅意味着当前瞬间 $\dot J=0$，策略仍在运动；只有 $\E[g]=0$（$0\in\conv\{u_q\}$）才是真正的精确停滞。记有效秩 $r_{\rm eff}=\operatorname{rank}[u_1,\dots,u_K]$：在过参数化模型（$K\le r_{\rm eff}$）中，精确停滞集是余维 $\max\{0, d-K+1\}\ge 1$ 的薄集；一旦特征受限于秩 $r_{\rm eff}<K$ 的瓶颈子空间 $\mathcal V$（如低秩 LoRA），停滞条件 $0\in\operatorname{int}_{\mathcal V}\conv\{u_q\}$ 恢复为\textbf{内部开集}！
+    \item \textbf{负支（$Q^P < 0$）}：负点邻域形成非空开集，其中任意初始步都会严格降低真实总分 $J$。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：Barbalat 引理；$L$-光滑下降引理；线性代数秩-零度定理；Polyak--{\L}ojasiewicz (PL) 不等式与 Pinsker 紧球控制。
+    \item \textbf{内部前置}：定理 29.1（符号律）与引理 31.2（KL 水平集紧球）。
+  \end{itemize}
+\end{prereq}
+
+\begin{bridge}[为什么静态梯度地图还不足以判断最终收敛终点？]
+  在 Softmax 策略空间里，\textbf{概率单纯形的每一个顶点 $e_a$（哪怕是最差策略！）处的真实梯度 $\nabla J$ 全都精确等于 $0$}，而且越接近确定性顶点，分母 $\sigma_q\to 0$ 造成向量场剧烈奇异。要想知道策略到底掉进了最优顶点还是最差顶点、经典判据在边界到底失不失效，必须进入边界奇异动力学。
+\end{bridge}
+
+\vspace{0.8em}
+
+%======================================================================
+\section{边界奇异吹起、吸引盆地与自回归序列}
+%======================================================================
+
+\subsection{平滑 FA 边界吹起、异质 Margin 谱与正性判据的“结构性失明”}
+
+靠近确定性策略顶点时，设残余错误概率 $\varepsilon_q := 1 - \pi_\theta(a_q^\star\mid q) \to 0^+$。常规梯度法（不除标准差）的梯度量级为 $\Theta(\varepsilon)$，因此边界收敛速率是经典的 $O(1/t)$；而在 GRPO 中，单题方差为 $\sigma_q^2 = \Theta(\varepsilon_q)$，除以 $\sigma_q=\Theta(\sqrt{\varepsilon_q})$ 将边界更新量级放大了 $\varepsilon_q^{-1/2}$ 倍！
+
+\begin{thmcard}{平滑 FA 耦合吹起 ODE、异质幂律谱与正性失明（定理 25.1–25.3, 13.7, 13.10）}
+  \begin{enumerate}
+    \item \textbf{耦合边界吹起与异质 Margin 幂律谱（定理 25.1–25.2）}：将每道题的策略拆为径向残差 $\varepsilon_p$ 与切向方向 $y_{p,c}=\pi_{p,c}/\varepsilon_p$，做时间重标度 $\dd\tau = \varepsilon_{\max}^{1/2}\dd t$，奇异场平滑展开为耦合 ODE $(\dot\varepsilon_p, \dot y_{p,c})$。在共享策略特例下（定理 13.10），只要切向流存在稳定平衡点 $y^\star$ 且径向指数 $\Lambda(y^\star)>0$，错误概率呈现加速代数率 $1-\pi_a(t) \sim \frac{4}{\Lambda(y^\star)^2 t^2}$；在多 prompt 线性 Softmax 下，不同题目按自身最优-次优特征间隔 $\gamma_q>0$ 分裂出\textbf{异质幂律谱}：
+    \[
+      \varepsilon_q(t) \propto t^{-2\gamma_q/\gamma_{\min}}
+    \]
+    （最慢题保持 $t^{-2}$，大间隔题加速衰减；若题间内积为负，最慢题甚至会主动把其他题推离顶点导致 $\dot\varepsilon_p>0$）。
+    \item \textbf{正性判据的结构性失明（定理 13.7 \& 25.3，No-Go 定理）}：经典优化依靠 $Q^P \ge c\|\nabla J\|_P^2$（$c>0$）保证不会收敛到次优陷阱。但边界泰勒展开表明，分子 $Q^P=\Theta(\varepsilon_{\max}^{3/2})$ 而分母 $\|\nabla J\|_P^2=\Theta(\varepsilon_{\max}^2)$，导致比值在边界处发散：
+    \[
+      \frac{Q^P}{\|\nabla J\|_P^2} = \Theta\bigl(\pm \varepsilon_{\max}^{-1/2}\bigr) \xrightarrow{\varepsilon_{\max}\to 0} \pm\infty.
+    \]
+    在平衡点 $y^\star$ 处，主导系数可分解为 $\Psi_a(y^\star)=\langle y^\star,\bar\delta\rangle\,\Lambda(y^\star)$。只要沿 $J$ 上升的轨迹掉进一个\textbf{严格次优的吸引顶点}（例如 0 分起步掉进 6 分坑，真最优 10 分，满足 $\langle y^\star,\bar\delta\rangle>0$），该比值便自动飙升到 $+\infty$——即\textbf{任何常数 $c>0$ 的 gradient-related 条件 $Q^P\ge c\|\nabla J\|_P^2$ 在次优陷阱附近照样满分通过}！它在机制上无法区分次优陷阱与全局最优（而 $120^\circ$ 池吸引最差顶点 $e_0$ 处该比值则 $\to -\infty$）。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：常微分方程奇点球面吹起（Blow-up）变换；平衡点线性稳定性；多变量泰勒展开与幂律分离变量积分。
+    \item \textbf{内部前置}：定理 29.1 / 21.1（$Q^P$ 与 $\nabla J$ 表达式）。
+  \end{itemize}
+\end{prereq}
+
+\subsection{全局最差收敛见证与不可数分簇全图吸引盆地}
+
+既然局部正性判据在边界失效，那么在全局拓扑和吸引盆地上究竟能证明什么？项目在两条互为补充的战线上完成了无死角闭合：
+
+\begin{thmcard}{$120^\circ$ 全单纯形无条件最差收敛（定理 13.9$''$）与不可数分簇全图盆地（定理 26.1, 26.3, 31.7–31.10）}
+  \begin{enumerate}
+    \item \textbf{全单纯形全局见证（定理 13.9$''$）}：在 3 动作 $120^\circ$ 冲突池上，\textbf{从开单纯形 $\operatorname{int}\Delta_3$ 任意初值出发}（无法靠挑初值避开！），Population GRPO 轨迹无条件收敛至全局最差顶点 $e_0$，并严格满足速率 $1-\pi_0(t)\sim 139.400/t^2$。证明结合了多项式结式与 Sturm 序列（杀内部驻点）、指标定理与 Poincaré--Bendixson 定理（压缩至边界）、边胚 Taylor 展开（排同宿环与退化边），以及 100 个有理区间盒（锁死角点）。
+    \item \textbf{任意动作数与不可数分簇的全图盆地（定理 26.1, 26.3, 31.7–31.10）}：考虑不可数上下文划分 $\mathcal Q=\bigsqcup_{c=0}^{M-1}\mathcal Q_c$、无界可测奖励尺度 $R(q)>0$、特征预处理/切线核矩阵 $G_\Phi=\alpha I_M+\rho\mathbf 1\mathbf 1^\top + E$ 与异偏置 $b_q$：
+    \begin{itemize}
+      \item \emph{尺度完全擦除（引理 31.7）}：逐上下文归一化（$\delta=0$）彻底抹去任意无界正尺度 $R(q)$，相图完全由簇频率 $\mu$ 决定；改变 $R(q)$ 即把同一吸引盆地变成最差策略的陷阱。
+      \item \emph{全维度零间隙与精确常数 $\gamma_\infty$（定理 31.8）}：在竞争簇对称吹起图上存在径向吸引平衡点的充要条件是 $(H):\ \mu_0 > \|\mu_{-0}\|_2$，图上流拥有显式三行 Lyapunov 函数 $\mathcal L(y)=\sum_{c=1}^{M-1}(\frac{\mu_0}{4}y_c^2-\frac{\mu_c}{3}y_c^{3/2})$。更由一条显式平方和（SOS）恒等式严格证明：全维对称池上全轨迹保 $\Lambda>0$ 的 $(H_\Lambda)$ 与 $(H)$ \textbf{零间隙完全等价}，跨一切维数 $M\ge 3$ 的精确径向代数上确界为 $\gamma_\infty = \sqrt{\frac{15+7\sqrt 7}{32}} \approx 1.023478$。
+      \item \emph{整片盆地捕获与 $\theta(0)=0$ 先验判据（定理 26.1, 31.9–31.10）}：避开 $\varepsilon>0$ 时 $\dot{\mathcal L}$ 出现正余项导致局部 LaSalle 失效的障碍，改用积分论证（$\int\varepsilon\,\dd\tau<\infty$ 逼出 $\int y(1-y)\Phi^2\dd\tau<\infty$），在纯先验频率-特征微扰条件（含异偏置 $b_q$ 上界）下证明整片区域 $\{1-\bar\pi_0<\varepsilon_{\rm crit}\}$ 都是 $O(t^{-2})$ 吸引盆地，并给出标准零初值 $\theta(0)=0$ 直接掉入坏盆地的先验判据（如无偏置下 $\mu_0 > \frac{M+1}{M+1+2\sqrt{M-1}}$）。对 $(H)\setminus(H_\Lambda)$ 的边缘池，还可通过对角特征预处理 $G_\Phi$ 与 50 位区间分支定界（B\&B）重新恢复出全图正盆地（定理 26.1(d)）。
+    \end{itemize}
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：Sturm 实根序列与结式；Poincaré--Bendixson 定理与指标定理；Lyapunov 函数与微积分积分可积性（替代 LaSalle）；平方和（SOS）分解；区间算术分支定界（B\&B）。
+    \item \textbf{内部前置}：定理 25.1 / 13.10（吹起图坐标与径向指数 $\Lambda$）；引理 19.1 / 定理 20-A（积分盆地证明模板）。
+  \end{itemize}
+\end{prereq}
+
+\subsection{全参数共享（State-Tied）自回归序列}
+
+对于长度 $H$、所有生成步共享同一套参数 $\theta$ 的自回归大语言模型（State-Tied MDP）：
+
+\begin{thmcard}{State-Tied 自回归序列的精确分解（定理 25.4）}
+  \begin{enumerate}
+    \item \textbf{Fisher 鞅正交分解}：即便全序列跨时间步共用同一参数 $\theta$，总 Fisher 信息矩阵仍精确分解为各步条件 Fisher 矩阵的期望之和：$F_{\rm seq}(\theta) = \sum_{h=1}^H \E_{y_{<h}}[F_h(\theta\mid y_{<h})]$。
+    \item \textbf{Off-Path 后缀补偿项与双刃剑效应}：沿确定性主路径 $y^\star$ 的边界梯度展开精确为
+    \[
+      \nabla_\theta J = \sum_{h=1}^H \varepsilon_h \sum_{b\ne y_h^\star} y_{h,b}\bigl[\Delta_h(b)\psi_{h,b} + \nabla_\theta Q_\theta(y_{<h}^\star, b)\bigr] + O(\varepsilon^2).
+    \]
+    其中后缀回报梯度 $\nabla_\theta Q_\theta(y_{<h}^\star,b)$ 刻画“第 $h$ 步偏离主路径后的未来期望损失”，省略它会造成 $\Theta(1)$ 不可消除相对误差。共享参数在对称 Exact-Match 奖励下实现精确 $H^2$ 倍加速，但在负跨层耦合下也会触发破坏性跨步干涉（$\dot\varepsilon_1 > 0$）。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：条件期望鞅差正交性；全概率展开与多步链式求导法则。
+    \item \textbf{内部前置}：定理 25.1（平滑 FA 边界展开）与定理 29.2（序列 MDP 测度消去）。
+  \end{itemize}
+\end{prereq}
+
+\vspace{0.8em}
+
+%======================================================================
+\section{样本标准差偏差、二值免疫相变与少数类坍缩}
+%======================================================================
+
+前两章在总体标准差 $\sigma_q$（$(P)$ 模型）下揭示了几何扭曲。真实算法用的是当场采样的 $G$ 个样本算出的\textbf{样本标准差 $s_q$}（$(S)$ 模型）。换上 $s_q$ 后，会产生哪些独特的代数偏差与相变规律？
+
+\subsection{FA 逐路径进度、NPG 分离与 \texorpdfstring{$O(1/G)$}{O(1/G)} 偏度旋转}
+
+\begin{thmcard}{FA 逐路径协方差恒等式、NPG 正性与有限 $G$ 偏度展开（定理 24.2–24.4）}
+  \begin{enumerate}
+    \item \textbf{逐路径协方差恒等式与 NPG 分离（定理 24.2）}：在任意参数化与 PSD 矩阵 $P$ 下，单题单步采样更新 $\hat g_q^{(S)}$ 与真实梯度 $\nabla J_q$ 的 $P$-内积精确等于组内奖励与投影 Score 的经验样本协方差：
+    \[
+      \langle \hat g_q^{(S)}, \nabla J_q\rangle_P = w_q\,\widehat{\Cov}_G\bigl(R_{q,\cdot},\, \langle S_q, \nabla J_q\rangle_P\bigr).
+    \]
+    在 Tabular 均匀 $\pi$ 下它简化为 $w_q s_q^2/|A|\ge 0$（非均匀 $\pi$ 有负反例 $-597/722$）；在一般 FA 下取 NPG 预条件 $P=F(\theta)^\dagger$ 且奖励 Score-相容（线性可实现）时，单题逐路径精确非负（$w_q s_q^2\ge 0$），而同一路径在欧氏度量下可为 $-16/529$，不可实现奖励在 NPG 下亦可取负 $-3$。但 NPG 仅保单题逐路径正性，跨多题混合仍会旋转反学习！
+    \item \textbf{三项 $O(1/G)$ 偏度旋转、群等变迁移与 $G=3$ 反转（定理 24.3–24.4）}：在紧区域内，$F_G^{(S)}$ 相对总体流多出三阶偏度旋转项与四阶矩矫正项：
+    \[
+      \E[g_q^{(S)}] = \frac{\nabla J_q}{\sigma_q} - \frac{J_q^{(3)}}{2G\sigma_q^3} + \frac{3\nabla J_q\Var_\pi(\tilde r_q^2)}{8G\sigma_q^5} + O(G^{-2}).
+    \]
+    在“群等变 + 对合奇性 + Score-相容”结构下偏度项抵消，符号对一切 $G$ 保持不变（定理 24.4）；一般情形下则存在 50 位区间认证的 $G=3$ 符号反转见证：总体 std 本为正进展 $Q_{\rm pop}^P(G=3)\approx +0.020879$，换用样本 std 后竟翻转为反学习 $Q_{\rm samp}^P(G=3)\approx -0.017148$。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：经验样本协方差恒等式；Moore--Penrose 伪逆 $F^\dagger$；大偏差指数尾部截断与 Taylor 展开；群等变奇函数积分抵消。
+    \item \textbf{内部前置}：定理 29.1 / 21.1（二次型进展结构）。
+  \end{itemize}
+\end{prereq}
+
+\subsection{纯 \texorpdfstring{$\{0,1\}$}{\{0,1\}} 二值 RLVR 的 \texorpdfstring{$G\in\{2,3\}$}{G in \{2,3\}} 精确免疫相变}
+
+在最常见的数学/代码验证场景（RLVR）里，奖励只有 $\{0,1\}$ 对错二值——根本不存在高分题与低分题之分。此时每组采样大小 $G$ 控制着一道精确的代数相变开关：
+
+\begin{thmcard}{纯 $\{0,1\}$ 二值 RLVR 的 $G\in\{2,3\}$ 全局免疫与 $G=4$ 畸变开启（定理 29.10）}
+  对\textbf{任意平滑神经网络架构} $\pi_\theta(1\mid q)=\sigma_{\rm log}(f_\theta(q))$、任意无限上下文分布 $(\mathcal Q,\mu)$ 与无平滑样本 std（$\delta=0$）：
+  \begin{enumerate}
+    \item \textbf{$G=2$ 与 $G=3$ 精确全局零反学习（免疫相）}：将二项分布 $\mathrm{Bin}(G,p)$ 下的 Bay--Yearick 权函数 $\omega_G(p)$ 展开，在 $G=2,3$ 处满足精确代数恒等式：
+    \[
+      \omega_2(p) \equiv p(1-p), \qquad \omega_3(p) \equiv \sqrt{2}\,p(1-p).
+    \]
+    由于恰好与真实梯度方差因子 $p(1-p)$ 严格成比例，无论模型如何非线性、分布如何极端，\textbf{当 $G=2$ 或 $G=3$ 时，期望更新 $\E[g^{(S)}(\theta)]$ 在全空间严格平行于真实梯度 $\nabla_\theta J(\theta)$，彻底免疫反学习！}
+    \item \textbf{畸变自 $G=4$ 精确开启}：从 $G=4$ 起出现四次凹向压制项：
+    \[
+      \omega_4(p) = \sqrt{3}\,p(1-p) - (2\sqrt{3}-3)p^2(1-p)^2,
+    \]
+    压低边界难题比重并随 $G\to\infty$ 单调趋于总体 std 极限 $\sqrt{p(1-p)}$，跨题反学习通道正式打开。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：二项分布有限和化简；Logistic Sigmoid 导数恒等式 $\sigma_{\rm log}'(z)=\sigma_{\rm log}(z)(1-\sigma_{\rm log}(z))$。
+    \item \textbf{内部前置}：Bay \& Yearick 单题有限 $G$ 恒等式（嵌入定理 24.3(c) 多题相关矩阵）。
+  \end{itemize}
+\end{prereq}
+
+\subsection{二元坍缩锥、\texorpdfstring{$G$}{G} 越大越糟的 Poisson 标度与连续五相图}
+
+一旦 $G\ge 4$（或用总体 std），纯 $\{0,1\}$ 任务即便没有分值差，也会诱发少数类/高方差类的极端坍缩：
+
+\begin{thmcard}{任意 $(K,d)$ 二元坍缩锥、Poisson $\Theta(1/G)$ 标度与连续五相图（定理 26.2, 29.11–29.12, 31.13）}
+  \begin{enumerate}
+    \item \textbf{全局守恒势与“$G$ 越大坍缩越狠”（定理 26.2）}：在任意 $(K,d)$ 二元特征线性 Softmax 下，有限 $G$ 样本 std 期望场竟然拥有全局实解析守恒势函数 $\tilde J_{G,\delta}^{(S)}(\theta)$（总体极限为 $\int_{\mathcal Q}2\arcsin\sqrt{p_q}\,\dd\mu(q)$）。在非正交类别不平衡模型中，当真最优 $\theta_J^\star$ 落入坍缩上水平锥 $\mathcal U_{\rm col}$ 内时，GRPO 将少数类正确率压向 $0$；且反直觉的是：\textbf{每组采样数 $G$ 越大，均衡概率反而按双侧 Poisson 标度 $p_- \asymp e^b\lambda^\star/G = \Theta(1/G)$ 坍缩得越彻底}！
+    \item \textbf{免 $\mathcal U_{\rm col}$ 全空间坍缩（定理 31.13）}：当特征耦合矩阵满足元素非负 $(G_\Psi)_{jk}\ge 0$ 或二维严格对角占优时，利用逆耦合坐标证明无需 $\theta(0)\in\mathcal U_{\rm col}$，全空间任意初值（含 $\theta(0)=0$ 与 $\theta_J^\star$）无条件发生少数类全坍缩。
+    \item \textbf{连续难度五相图与纯方差致死带（定理 29.11–29.12）}：在连续高斯或均匀难度分布下，由 Prékopa 对数凹定理导出五相解析相图。尤为深刻的是：\textbf{即便正负两类任务的平均难度完全相等（$m_+=m_-=0$），只要少数类的难度方差更大（$s_->s_+$），纯方差异质性本身就能打开一整条逃逸坍缩带}；在跨零特征上，固定有限 $G\ge 4$ 甚至以 $\theta(\tau)\sim(4c_G\tau)^{1/4}\to\infty$ 逃逸。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：三角代换原函数积分（$\int\sqrt{p(1-p)}\frac{\dd z}{\dd p}\dd p = 2\arcsin\sqrt{p}$）；Poisson 分布的二项极限；Prékopa 对数凹积分保持定理与条件 Chebyshev 不等式；逆矩阵坐标变换。
+    \item \textbf{内部前置}：定理 29.10（$G\ge 4$ 畸变开启）与定理 24.3(c)。
+  \end{itemize}
+\end{prereq}
+
+\vspace{0.8em}
+
+%======================================================================
+\section{真实有限 \texorpdfstring{$G$}{G} 随机过程与最优收敛率 \texorpdfstring{$\Theta(n^{-1})$}{Theta(1/n)} 统一}
+%======================================================================
+
+前两章的边界 $t^{-2}$ 速率是在理想确定性 ODE 下算出的。一旦进入\textbf{真正带随机采样的离散迭代} $\theta_{n+1}=\theta_n + \eta_n P_n\hat g_n$（每步抽 $B\ge 1$ 个上下文、每题采 $G\ge 2$ 个动作），真实随机过程究竟遵从什么规律？
+
+\subsection{全同冻结退化、Lindeberg 三分与 \texorpdfstring{$\alpha>1$}{alpha>1} 普适不可能性}
+
+\begin{thmcard}{无限上下文全同冻结退化与 $\alpha>1$ 律不可能性（定理 27.1–27.3, 30.1–30.2, 31.4–31.5）}
+  把样本 std $(S)$ 的边界行为按组内采到非主流动作个数 $k$ 分解（记平均残差 $\bar\varepsilon_n=\int_{\mathcal Q}(1-\pi_{\theta_n}(a_q^\star\mid q))\,\dd\mu(q)$）：
+  \begin{enumerate}
+    \item \textbf{$k=0$ 全同冻结与 $\alpha>1$ 普适不可能性（引理 30.1, 定理 30.2）}：组内样本全同即 $s_q=0$、梯度静默。对凸函数 $u\mapsto u^G$ 应用 $\mu$-Jensen 不等式与 Bernoulli 不等式，得到独立于 $|\mathcal Q|$ 的全批冻结概率下界：
+    \[
+      \PP(\text{全批 } BG \text{ 次采样全同冻结}\mid \mathcal F_n) = \Bigl(\int_{\mathcal Q}(1-\varepsilon_q)^G\,\dd\mu(q)\Bigr)^B \ge (1-\bar\varepsilon_n)^{BG} \ge 1 - BG\,\bar\varepsilon_n.
+    \]
+    由此推出对一切固定步长 $\eta>0$、一切无记忆全同静默更新规则与一切 $\alpha>1$（尤其理想 ODE 的 $t^{-2}$），$\bar\varepsilon_n n^\alpha$ \textbf{绝不可能依分布收敛到 $(0,\infty)$ 上的任何随机变量}（在离散两动作 $2^G$ 有理转移核上更可证 $\varepsilon_n t_n^2\xrightarrow{P}+\infty$）。
+    \item \textbf{$k=1$ 主导降阶与超越 $(H)$ 盆地（定理 27.1–27.3）}：因 $k=1$ 概率仅为 $\Theta(\varepsilon)$，$(S)$ 的期望边界漂移从 $\varepsilon^{3/2}$ 降阶为 $-c_G\varepsilon^2$，且单步遗忘奖励幅度形成冻结子流形 $\mathcal M_{\rm frz}$；在超越 $(H)$ 的特征畸变条件下仍存在 $K$-无关整片 $(S)$ 吸引盆地，对数鞅在随机吹起引理 W2.5$'$ 与显式三档噪声地板（单步 $1/G$ / 连续 $\eta/G$ / 累计 $\eta^2/G^2$）下受控。
+    \item \textbf{对数鞅 Lindeberg 条件 \texttt{(L)} 的先验充要三分（定理 31.5）}：针对固定步长对数残差鞅的自归一 CLT 检验条件 \texttt{(L)}，从原语直接证明它对 $(S)(\delta\ge 0)$ 与平滑 $(P)(\delta>0)$ 无条件成立，而对无平滑 $(P)(\delta=0)$ 因超双曲坍缩导致预测二次变差和有界而严格失效。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：Jensen 与 Bernoulli 不等式；测度论下分布收敛的冻结窗逃逸界；Borel--Cantelli 引理与自归一鞅中心极限定理（CLT）。
+    \item \textbf{内部前置}：定理 25.1（吹起展开）与定理 31.4（一步矩的纯先验常数验证）。
+  \end{itemize}
+\end{prereq}
+
+\subsection{核心正向主定理一：\texorpdfstring{$(S)$}{(S)} 零噪声地板与非渐近双侧 \texorpdfstring{$\Theta(n^{-1})$}{Theta(1/n)} 夹逼界}
+
+既然 $\alpha>1$ 绝无可能，那么真实随机算法到底收敛到哪里？考察平均残差沿离散迭代的二阶泰勒展开（Itô 曲率修正）：
+\[
+  \E[\Delta \bar\varepsilon_n \mid \mathcal F_n]
+  = \underbrace{\eta\,\langle \nabla\bar\varepsilon_n, \E[\hat g_n]\rangle_P}_{\text{一阶负漂移（下拉）}}
+  \;+\; \underbrace{\frac{\eta^2}{2}\,\E\bigl[(P\hat g_n)^\top \nabla^2\bar\varepsilon_n (P\hat g_n)\mid\mathcal F_n\bigr]}_{\text{二阶曲率移位（上弹！）}} + \cdots
+\]
+
+\begin{thmcard}{核心正向主定理一：$(S)$ 与 $(P)$ 边界机制反转与双侧 $\Theta(n^{-1})$ 包络（引理 30.3–30.6, 定理 30.4, 30.7）}
+  \begin{enumerate}
+    \item \textbf{全局 Hessian 算子界与机制反转（引理 30.3, 定理 30.4）}：对线性 Softmax 平均残差全局成立 Hessian 界 $|(Pv)^\top\nabla^2\bar\varepsilon(Pv)|\le D_\psi^2\bar\varepsilon\|v\|_P^2$。
+    \begin{itemize}
+      \item \textbf{总体 std $(P)$ 卡死于噪声地板}：$(P)$ 不冻结，单步条件二阶矩 $\E\|\hat g^{(P)}\|_P^2=\Theta(\frac{1}{BG})$ 不随 $\bar\varepsilon\to 0$ 消失，乘上 Hessian 阶数 $\bar\varepsilon_n$ 产生 $+\Theta(\frac{\eta^2}{BG}\bar\varepsilon_n)$ 的曲率上弹；在足够靠近边界时必然压倒 $-\Theta(\eta\bar\varepsilon_n^{3/2})$ 负漂移，把迭代几乎必然卡死在 $\Theta(\frac{\eta^2}{B^2G^2})$ 噪声地板之上！
+      \item \textbf{样本 std $(S)$ 自动消除噪声地板}：因为 $k=0$ 全同组梯度精确归零，$(S)$ 的单步二阶矩自动获得 $\bar\varepsilon_n$ 缩放因子（$\le \frac{D_\psi^2}{B}\bar\varepsilon_n + GD_\psi^2\bar\varepsilon_n^2$）！再乘 Hessian 的 $\bar\varepsilon_n$，二阶曲率上弹缩小为 $+\Theta(\frac{\eta^2}{B}\bar\varepsilon_n^2)$，与一阶负漂移 $-\eta c_1\sqrt{G-1}\,\bar\varepsilon_n^2$ \textbf{精确同阶}！只要 $\eta < \eta_{\max}$，一阶下拉永远压过曲率上弹直抵 $\bar\varepsilon=0$！
+    \end{itemize}
+    \item \textbf{非渐近双侧 $\Theta\bigl(1/(\eta\sqrt{G-1}\,n)\bigr)$ 夹逼主定理（定理 30.7）}：在纯先验对齐体制或无限分簇体制、实用稳定项 $0\le\delta<\frac{\sqrt{G-1}}{G}\Delta_{\min}$ 与先验步长上限 $0<\eta<\eta_{\max}$ 下，$\bar\varepsilon_{n\wedge\tau}$ 直至 $0$ 为\textbf{零噪声地板真超鞅}，对一切 $n\ge 1$ 严格成立双侧夹逼：
+    \[
+      \frac{\PP(\tau=\infty)^2}{\bar\varepsilon_0^{-1} + \beta_{\eta,G}\,n}
+      \;\le\; \E\bigl[\bar\varepsilon_n\,\mathbf 1_{\{\tau=\infty\}}\bigr]
+      \;\le\; \E\bigl[\bar\varepsilon_n\,\mathbf 1_{\{\tau>n\}}\bigr]
+      \;\le\; \frac{1}{\bar\varepsilon_0^{-1} + \alpha_{\eta,G,B}\,n},
+      \qquad \alpha,\beta = \Theta(\eta\sqrt{G-1}),
+    \]
+    并由 Ville 不等式给出任意后续时刻一致上确界 $\sup_{k\ge n}\bar\varepsilon_k$ 的高概率界与真实价值次优性双侧 $\Theta\bigl(\frac{1}{\eta\sqrt{G-1}\,n}\bigr)$ 界。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：带积分余项的二阶 Taylor 展开；超鞅定义与 Ville 极大不等式；离散 Riccati 倒数递增递推引理（引理 30.6）。
+    \item \textbf{内部前置}：定理 31.4（纯先验步长常数）与引理 30.1（冻结机制）。
+  \end{itemize}
+\end{prereq}
+
+\subsection{核心正向主定理二：最优随机率统一与连续间隔尾速率谱}
+
+\begin{thmcard}{衰减 $(P)$ 与固定 $(S)$ 的 $\Theta(n^{-1})$ 统一、无限连续间隔谱与全局驻点界（定理 30.8–30.11）}
+  \begin{enumerate}
+    \item \textbf{随机边界收敛的宇宙速度极限 $\Theta(n^{-1})$（定理 30.8）}：若给总体 std $(P)$ 配备多项式衰减步长 $\eta_n=\eta_0(n+n_0)^{-\beta}$（$\beta\in(0,1)$），由 $x\mapsto\frac{x^2}{\sqrt x+b}$ 的严格凸性得出双侧速率精确为 $\Theta\bigl(n^{-\min(2\beta,2(1-\beta))}\bigr)$。唯一最优指数出现在 $\beta^\star = 1/2$ 处，恰好也是 \textbf{$\Theta(n^{-1})$}！可见有限采样噪声下 $t^{-2}$ 任何调参都不可达，而真实算法 $(S)$ 无需衰减学习率即自动退火达到这一最优随机阶。
+    \item \textbf{仅在无限连续空间 $(\mathcal Q,\mu)$ 涌现的三档先验间隔尾速率谱（定理 30.9）}：记先验间隔分布 $F_\gamma(u)=\mu(\{\gamma(q)\le u\})$：
+    \begin{itemize}
+      \item[(a)] \emph{含原子正下界}（$\gamma_{\min}>0,\ \mu(\{\gamma=\gamma_{\min}\})>0$）：$(S)$ 与最优 $(P)$ 均为 $\Theta(n^{-1})$；
+      \item[(b)] \emph{连续消失正边界}（$\gamma_{\min}>0,\ F_\gamma(\gamma_{\min}+u)\asymp u^\nu$）：$(S)$ 平均残差保持 $\Theta(n^{-1})$，但由 Watson 引理最坏上下文放慢对数因子 $\Theta\bigl(\frac{(\log n)^\nu}{n}\bigr)$；
+      \item[(c)] \emph{无下界 Tsybakov 低间隔尾}（$\gamma_{\min}=0,\ F_\gamma(u)\asymp u^\nu$）：连续题目可任意贴近零间隔，此时 $(P)$ 与 $(S)$ 的指数差异彻底消失，双侧期望界统一相变为次线性幂律 \textbf{$\Theta\bigl(n^{-\frac{\nu}{\nu+2}}\bigr)$}！
+    \end{itemize}
+    \item \textbf{无 $\sigma_{\min}$ 假设全局 $O(1/G)$ 偏置与驻点界（引理 30.10, 定理 30.11）}：在全局（非边界）区，对任意 $\delta>0$ 无需方差下界即可证明全局一致偏置 $\|b_G\|_2\le C_{\rm bias}/G$，给出无限空间小批量 $(S)$ 的全局驻点界 $O(\frac{1}{N}+\frac{1}{\sqrt{NB}}+\frac{1}{G^2})$。
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：凸函数极大值均衡分析；渐近积分中的 Watson 引理；非凸平滑随机梯度下降（SGD）标准驻点收敛论证。
+    \item \textbf{内部前置}：定理 30.4 / 30.7（随机边界双侧控制）。
+  \end{itemize}
+\end{prereq}
+
+图~\ref{fig:rates} 完整总结了边界收敛速率的这一统一图景：
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!6, thick, text width=4.1cm, align=center, font=\scriptsize, inner sep=5pt},
+  arr/.style={->, thick, draw=black!65}
+]
+  \node[box=thmblue] (ode) {\textbf{理想确定性流 $F_\infty$ / 期望 $(P)$}\\
+    $\dot\varepsilon \sim -\varepsilon^{3/2} \implies \varepsilon(t) \sim C t^{-2}$\\
+    \color{black!65}(假设 $G=\infty$ 或无采样噪声)};
+
+  \node[box=boundred, below left=1.1cm and -0.1cm of ode] (pfix) {\textbf{真实随机 $(P)$（固定 $\eta$）}\\
+    二阶矩 $\Theta(\frac{1}{BG})$ 不消失\\
+    $\implies$ \textbf{卡死于噪声地板} $\Theta(\frac{\eta^2}{B^2G^2})$};
+
+  \node[box=prereqamber, below right=1.1cm and -0.1cm of ode] (pdec) {\textbf{真实随机 $(P)$（最优衰减 $\eta_n\propto n^{-1/2}$）}\\
+    平衡漂移 $n^{-2(1-\beta)}$ 与噪声 $n^{-2\beta}$\\
+    $\implies$ 唯一最优点 \textbf{$\Theta(n^{-1})$}};
+
+  \node[box=bridgeteal, below=4.15cm of ode, text width=6.2cm] (sfix) {\textbf{真实算法 $(S)$ 样本 Std（固定 $\eta<\eta_{\max}$）}\\
+    $k=0$ 全同自动置零 $\implies$ 二阶移位缩为 $\Theta(\frac{\eta^2}{B}\bar\varepsilon^2)$\\
+    $\implies$ \textbf{零噪声地板真超鞅，双侧夹逼 $\Theta(n^{-1})$}！\\
+    （Tsybakov 无下界连续尾统一退化为 $\Theta(n^{-\nu/(\nu+2)})$）};
+
+  \draw[arr] (ode) -- node[above left, font=\tiny, pos=0.55] {引入有限 $G$ 噪声} (pfix);
+  \draw[arr] (ode) -- node[above right, font=\tiny, pos=0.55] {衰减步长调优} (pdec);
+  \draw[arr, dashed] (pfix.south) -- node[below left=1pt and 4pt, font=\tiny, align=right, pos=0.45] {换成 $(S)$：$k=0$\\消除曲率反弹} (sfix.155);
+  \draw[arr, bridgeteal, ultra thick] (pdec.south) -- node[below right=1pt and 4pt, font=\tiny, align=left, pos=0.45] {\textbf{速率统一}\\均止于 $\Theta(n^{-1})$} (sfix.25);
+\end{tikzpicture}
+}
+\caption{边界随机动力学速率演进与最优率 $\Theta(n^{-1})$ 统一图景}
+\label{fig:rates}
+\end{figure}
+
+\clearpage
+
+%======================================================================
+\section{良性区的信息论统计下界}
+%======================================================================
+
+前面四章已经揭示了方向扭曲与边界随机规律。最后一个底层问题是：\textbf{假设完全处于无跨题冲突的良性区，即便允许算法记录全部历史轨迹、使用任意聪明的自适应一阶黑箱优化器，只要每步只能观察 per-prompt 归一化梯度，样本复杂度能不能追上保留分值尺度的 Global-Std？}
+
+\begin{thmcard}{$|A|$-无关 Fisher 迹方差界与 $d$ 维 Assouad Minimax 下界（定理 28.1–28.2）}
+  \begin{enumerate}
+    \item \textbf{$|A|$-无关与 $G$-无关全局二阶矩界（定理 28.1）}：在大语言模型词表 $|\mathcal A_q|$ 极大甚至无穷时，利用单条采样路径上的 Cauchy--Schwarz 不等式精巧消去 $\sqrt{G}$ 因子，对任意 $|\mathcal A_q|\le\infty$ 与任意 $G\ge 2$ 建立无词表依赖方差上界：
+    \[
+      \bigl\|g_q^{(S)}\bigr\|_2 \le \Bigl(\frac{1}{G}\sum_{i=1}^G \bigl\|S_q(a_{q,i};\theta)\bigr\|_2^2\Bigr)^{1/2}
+      \quad\Longrightarrow\quad
+      \E\bigl[\|g_q^{(S)}\|_2^2 \mid \theta\bigr] \le \tr F_q(\theta).
+    \]
+    \item \textbf{$d$ 维 Assouad 超立方体 Minimax 下界（定理 28.2）}：构造 $d$ 个互相正交、绝不反学习的独立“猜开关”多任务族 $\mathcal P_d$：每维上正确方向奖励 $c$（如 10 分）、初始概率 $\frac12+\gamma$，错误方向奖励 $1$、概率 $\frac12-\gamma$（$\gamma>0$ 确保处于良性区）。当一阶黑箱预言机在 $N$ 轮内仅返回归一化梯度向量时：
+    \begin{itemize}
+      \item \textbf{Global-Std 预言机}：完整保留 $c$ 与 $1$ 的幅度差，由 Hoeffding/并集界仅需 \textbf{$N = O(d\log(d/\beta))$} 次查询即可恢复全部 $d$ 个坐标符号；
+      \item \textbf{Per-prompt GRPO 预言机}：除以每题标准差后彻底擦除了 $c$ 与 $1$ 的相对幅度，只留下微弱频率差 $\gamma$（或平滑核 $\delta>0$ 漏出的 $\Theta(\delta^p)$ 信号）。由单步相邻分布精确 $\KL$ 散度、离散 Pinsker 不等式与 \textbf{Assouad 超立方体引理}证明：\textbf{任何}带任意历史记忆的自适应一阶算法，只要交互总数满足
+      \[
+        N \le \Omega(d\,\gamma^{-2}) \qquad\text{（或平滑核 } \Omega(d\,\delta^{-2p})\text{）},
+      \]
+      平均至少错判 $d/4$ 个坐标，真实期望总分次优性至少损失 $\frac{c-1}{16}$！
+    \end{itemize}
+  \end{enumerate}
+\end{thmcard}
+
+\begin{prereq}
+  \begin{itemize}
+    \item \textbf{经典数学前置}：Cauchy--Schwarz 不等式；信息论三大核心工具（$\KL$ 散度、离散 Pinsker 不等式 $\mathrm{TV}(P,Q)\le\sqrt{\frac12\KL(P\|Q)}$ 与 Assouad 超立方体引理）；并集界（Union Bound）。
+    \item \textbf{内部前置}：一维方向分辨率原型 $\Theta(\delta^{-2p})$（定理 12.2）。
+  \end{itemize}
+\end{prereq}
+
+\begin{intuition}[数据处理不等式的冷酷现实]
+  逐题除以标准差，等价于\textbf{在数据送入优化器之前，就把“不同题目相对价值量级”的信息不可逆地擦除}。一旦信号在预处理阶段被擦除，后续无论换多聪明的优化器（二阶、动量或自适应学习率），在信息论上都必须付出多项式级别的额外样本代价。
+\end{intuition}
+
+%======================================================================
+\section{全理论体系的 Lean 4 机器形式化验证}
+%======================================================================
+
+为了从根源上确保上述横跨测度论、泛函分析、动力系统、鞅论与信息论的整套理论体系零逻辑漏洞，全仓库核心理论已完成 \textbf{Lean 4 (\texttt{v4.35.0} + Mathlib4) 的 100\% 零 \texttt{sorry} 机器形式化}（总计 16,281 行代码、171 个定义与结构、339 条公开定理）。
+
+\subsection{大二数学系的 Lean 4 极简导读}
+
+\begin{enumerate}
+  \item \textbf{命题即类型，证明即程序（Curry--Howard 同构）}：在 Lean 4 中，一条定理被写成函数类型签名，证明是一段受编译器强类型检查的构造程序——漏掉任何一个非零分母或边界条件（如 $G\ge 2$）都会立刻报错无法通过。
+  \item \textbf{\texttt{\#print axioms} 内核零 \texttt{sorryAx} 审计}：如果证明未完成而写了占位符 \texttt{sorry} 或未经证明的自定义 \texttt{axiom}，内核审计命令 \texttt{\#print axioms} 就会暴露出 \texttt{sorryAx}。
+  \item \textbf{三大标准经典公理}：全库所有 339 条定理经脚本 \texttt{experiments/r41\_lean\_verify\_all.py} 逐一审计，仅依赖 Lean 4 内置标准公理 \texttt{\{Classical.choice, Quot.sound, propext\}}（选择公理、商类型构造、命题外延性），零 \texttt{sorryAx}、零未审计反射 \texttt{ofReduceBool}。
+\end{enumerate}
+
+\subsection{八大模块架构与覆盖统计}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  mod/.style={rectangle, rounded corners=3pt, draw=leangray, fill=gray!6, thick, text width=3.45cm, align=center, font=\scriptsize, inner sep=4pt},
+  core/.style={rectangle, rounded corners=3pt, draw=thmblue, fill=blue!6, thick, text width=8.2cm, align=center, font=\scriptsize, inner sep=5pt},
+  audit/.style={rectangle, rounded corners=3pt, draw=bridgeteal, fill=teal!7, thick, text width=13.2cm, align=center, font=\scriptsize, inner sep=5pt},
+  arr/.style={->, thick, draw=black!55}
+]
+  \node[core] (pre) at (0,0) {\textbf{\texttt{GRPO/Prelude.lean}（114 行 | 8 定理）}\\
+    公共基础算子：$\kappa_G=1-1/G$、概率单纯形 \texttt{IsProbVec}、策略方差/标准差、双曲标度 $\tau(\kappa)$};
+
+  \node[mod] (sign) at (-5.85, 1.85) {\textbf{\texttt{SignLaw.lean}}\\1,644 行 | 58 定理\\(\texttt{proof/11,16,21,24,29})};
+  \node[mod] (cone) at (-1.95, 1.85) {\textbf{\texttt{SafetyCone.lean}}\\1,648 行 | 33 定理\\(\texttt{proof/14,21,29})};
+  \node[mod] (bias) at ( 1.95, 1.85) {\textbf{\texttt{SampleBias.lean}}\\2,645 行 | 59 定理\\(\texttt{proof/15,21,24,26,29})};
+  \node[mod] (bound) at ( 5.85, 1.85) {\textbf{\texttt{BoundaryBasins.lean}}\\2,805 行 | 24 定理\\(\texttt{proof/13,17,20,22,25,26,31})};
+
+  \node[mod] (stoch) at (-4.3, 3.85) {\textbf{\texttt{StochasticRates.lean}}\\2,244 行 | 46 定理\\(\texttt{goal/w1--w4, proof/27,30})};
+  \node[mod] (stat) at ( 0.0, 3.85) {\textbf{\texttt{StatisticalMinimax.lean}}\\2,051 行 | 63 定理\\(\texttt{proof/12,16,18,23,28})};
+  \node[mod] (apriori) at ( 4.3, 3.85) {\textbf{\texttt{AprioriAssumptions.lean}}\\3,120 行 | 48 定理\\(\texttt{proof/29,31})};
+
+  \node[audit] (aud) at (0.0, 5.75) {\textbf{总入口 \texttt{GRPO.lean} $\longrightarrow$ \texttt{r41\_lean\_verify\_all.py} 全量内核审计}\\
+    合计：\textbf{16,281 行代码} \quad|\quad \textbf{171 个定义/结构} \quad|\quad \textbf{339 条公开定理} \quad|\quad \textbf{0 \texttt{sorryAx}}\\
+    仅依赖三大经典公理 \texttt{\{Classical.choice, Quot.sound, propext\}}};
+
+  \draw[arr] (pre) -- (sign);
+  \draw[arr] (pre) -- (cone);
+  \draw[arr] (pre) -- (bias);
+  \draw[arr] (pre) -- (bound);
+  \draw[arr] (sign) -- (stoch);
+  \draw[arr] (bound) -- (stoch);
+  \draw[arr] (bias) -- (stat);
+  \draw[arr] (cone) -- (apriori);
+  \draw[arr] (bound) -- (apriori);
+  \draw[arr] (stoch) -- (aud);
+  \draw[arr] (stat) -- (aud);
+  \draw[arr] (apriori) -- (aud);
+\end{tikzpicture}
+}
+\caption{Lean 4 (\texttt{v4.35.0} + Mathlib4) 八模块架构与内核公理审计全景图}
+\label{fig:lean}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.65cm}ccc >{\raggedright\arraybackslash}p{5.15cm}@{}}
+\toprule
+\textbf{Lean 4 模块} & \textbf{行数} & \textbf{定义} & \textbf{定理} & \textbf{核心形式化覆盖内容} \\
+\midrule
+\texttt{GRPO/Prelude.lean} & 114 & 10 & 8 & $\kappa_G$、单纯形、策略方差与双曲标度 \\
+\texttt{GRPO/SignLaw.lean} & 1,644 & 20 & 58 & 基线漂移、Bochner 符号律、两类无限 MDP、$120^\circ$ 有理证书 \\
+\texttt{GRPO/SafetyCone.lean} & 1,648 & 11 & 33 & 双曲合同惯性、全空间 vs 正锥分离、$|\mathcal Q|$-无关 CV、$K_{\min}=d+1$ \\
+\texttt{GRPO/SampleBias.lean} & 2,645 & 50 & 59 & NPG 可实现非负、有理分离、$G=3$ 反转、$G\in\{2,3\}$ 免疫相变 \\
+\texttt{GRPO/BoundaryBasins.lean} & 2,805 & 32 & 24 & 球面吹起失明、one-hot Lyapunov、SOS 恒等式、$\gamma_\infty$ 常数链 \\
+\texttt{GRPO/StochasticRates.lean} & 2,244 & 3 & 46 & Jensen 冻结、超越 $(H)$ 盆地、$(S)$ 零地板 $\Theta(n^{-1})$、Tsybakov 尾 \\
+\texttt{GRPO/StatisticalMinimax.lean} & 2,051 & 34 & 63 & $|\mathcal A|$-无关 Fisher 迹界、从零证明离散 Pinsker 与 Assouad 下界 \\
+\texttt{GRPO/AprioriAssumptions.lean} & 3,120 & 11 & 48 & NPG 免球界、先验锥紧阈值、Lindeberg 三分、RBF/Mercer RKHS \\
+\midrule
+\textbf{总计（含 \texttt{GRPO.lean}）} & \textbf{16,281} & \textbf{171} & \textbf{339} & \textbf{全库 100\% 覆盖，\texttt{lake build} 3508 jobs 0 error / 0 warning} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{四大高难度形式化亮点拆解}
+
+\begin{itemize}
+  \item \textbf{有理数无损认证与 SOS 链}：在 \texttt{SampleBias.lean} 与 \texttt{BoundaryBasins.lean} 中，反例证书（如 $-29/100$、$-597/722$、$-16/529$ vs $+1/2$、$-3$）和常数链 $\frac{7}{4\sqrt 3} < \sqrt{\frac{15+7\sqrt 7}{32}} < \sqrt{1.05}$ 均在有理域 $\mathbb Q$ 上以 \texttt{norm\_num}、\texttt{ring} 与 SOS 分解（\texttt{thm31\_8a\_symmetric\_\allowbreak pool\_sos\_identity}）严格闭合，零浮点误差。
+  \item \textbf{从零手写离散 Pinsker 与 Assouad 下界}：因 Mathlib4 当时未自带有限空间 Pinsker 与 Assouad 引理，\texttt{StatisticalMinimax.lean} 从 $\log x\le x-1$ 起步从头构建了完整的信息论下界栈，并与 Global-Std 并集界形成严格对照。
+  \item \textbf{二重 Lebesgue 积分刻画无穷维 RKHS 流}：\texttt{AprioriAssumptions.lean} 直接调用 Mathlib4 测度论 \texttt{MeasureTheory.integral} 对高斯 RBF 核在 $[-1,1]$ 上的二重积分做严格正负块分解，而非近似成有限维矩阵。
+  \item \textbf{通用概率冻结核与离散 Riccati 超鞅夹逼}：\texttt{StochasticRates.lean} 先抽取出可复用的 Jensen--Bernoulli 冻结引理（\texttt{jensen\_bernoulli\_freeze\_lower\_bound}），再配合离散 Riccati 递推完成 $\Theta(n^{-1})$ 双侧非渐近包络证明。
+\end{itemize}
+
+%======================================================================
+\section{全局逻辑依赖总表、适用边界与阅读导航}
+%======================================================================
+
+\subsection{跨支柱主定理依赖速查表}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{6.8cm}@{}}
+\toprule
+\textbf{核心主定理} & \textbf{依赖的经典数学} & \textbf{内部前置 $\longrightarrow$ 支撑后续结论} \\
+\midrule
+\textbf{算子符号律}\\(定理 29.1–29.3, 31.11) & REINFORCE；Bochner 积分；Ionescu--Tulcea；Bellman 预解式 & 基线恒等式 (11.1–2) $\longrightarrow$ 统领有限 $K$/Tabular 特例、安全锥与 RKHS 流 \\[3pt]
+\textbf{五重充要与 $K_{\min}$}\\(定理 29.5–29.9) & 正锥余正定性；LP 极点；KKT 变分法 & 算子符号律 $\longrightarrow$ 解释最小见证 $r_{\rm eff}+1$ 并导出零 $\theta$ 先验锥安全律 \\[3pt]
+\textbf{吹起与失明 No-Go}\\(定理 25.1–25.3) & 球面吹起变换；Taylor 展开 & 算子符号律 $\longrightarrow$ 导出异质 Margin 幂律谱及局部正性判据失明 No-Go \\[3pt]
+\textbf{分簇全盆地与 SOS}\\(定理 13.9$''$, 26.1, 31.8–10) & Sturm/P--B；Lyapunov 积分法；SOS 分解；B\&B & 吹起 ODE $\longrightarrow$ 给出 $120^\circ$ 全局见证、无限分簇盆地与 $\theta(0)=0$ 先验判据 \\[3pt]
+\textbf{$G\in\{2,3\}$ 免疫与坍缩}\\(定理 24.2–4, 29.10, 26.2, 31.13) & 经验协方差；伪逆；二项恒等式；Prékopa 定理 & 逐路径恒等式 $\longrightarrow$ 划出二值 $G\le 3$ 免疫边界、Poisson 坍缩与方差致死带 \\[3pt]
+\textbf{$(S)$ 零地板 $\Theta(n^{-1})$ 界}\\(定理 30.2, 30.4, 30.7–11) & Jensen；超鞅与 Ville；Riccati；Watson 引理 & $k=0$ 冻结 + Hessian 界 $\longrightarrow$ 证 $(S)$ 零地板，统一最优随机率 $\Theta(n^{-1})$ \\[3pt]
+\textbf{Assouad 信息论下界}\\(定理 28.1–28.2) & Cauchy--Schwarz；Pinsker；Assouad 引理 & 一维分辨率 + $|A|$-无关迹界 $\longrightarrow$ 锁定纯一阶归一化黑箱算法硬样本下界 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{理论适用边界}
+
+\begin{boundary}
+  \begin{enumerate}
+    \item \textbf{带动量优化器（$\beta_1>0$，如 AdamW / Heavy-Ball）}：全同群组精确静默依赖无记忆更新规则（$\hat g_n=0 \implies \theta_{n+1}=\theta_n$），非零历史动量缓冲不在定理 30.2 的直接覆盖范围内。
+    \item \textbf{深层非线性特征剧烈演化}：盆地与特征核结果适用于固定特征、有界微扰 $\Delta_\phi$ 或 NTK/RKHS 线性化区；当深层网络内部表征随参数剧烈重构时，常系数扰动界无法直接套用。
+    \item \textbf{折扣 MDP 的全局标量势函数}：定理 29.3 在任意时刻 $\theta$ 处成立精确访问测度积分符号律，但因 $d_{\pi_\theta}^\gamma$ 随策略变化，不声称存在全局自治的标量势函数。
+    \item \textbf{多级非对齐偏度奖励下的 $O(1/G^2)$ 渐近偏置}：在一般三阶偏度非对称多级奖励下，定理 30.11 的全局驻点界包含由有限 $G$ 样本方差引起的 $O(1/G^2)$ 不可消除偏置项（纯二值 $G\in\{2,3\}$ 或对称奖励下为零）。
+    \item \textbf{超越一阶归一化黑箱预言机}：定理 28.2 的 $\Omega(d\gamma^{-2})$ 与 $\Omega(d\delta^{-2p})$ 下界严格针对仅观测 per-prompt 归一化梯度的一阶黑箱算法，不限制直接读取原始标量奖励表的全信息算法。
+  \end{enumerate}
+\end{boundary}
+
+\subsection{按主题组织的仓库索引}
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\textbf{理论主题} & \textbf{主要报告与证明文件} & \textbf{Lean 4 形式化与验算脚本} \\
+\midrule
+导论与核心直觉 & \texttt{TUTORIAL.md}, \texttt{presentation.tex} & --- \\
+算子符号律、安全锥与 MDP & \texttt{proof/11, 14, 21, 29}, \texttt{INFINITE\_APRIORI\_REPORT.md} & \texttt{SignLaw.lean}, \texttt{SafetyCone.lean} \\
+边界吹起、盆地、SOS 与序列 & \texttt{proof/13, 17, 20, 25, 26, 31}, \texttt{report.md} & \texttt{BoundaryBasins.lean}, \texttt{r32/r33/r39} \\
+样本 std 偏差、免疫与坍缩 & \texttt{proof/15, 24, 26, 29}, \texttt{FA\_REPORT.md} & \texttt{SampleBias.lean}, \texttt{r31/r37} \\
+有限 $G$ 随机过程与 $\Theta(n^{-1})$ & \texttt{goal/report.md}, \texttt{proof/27, 30} & \texttt{StochasticRates.lean}, \texttt{goal/run\_all.py}, \texttt{r38} \\
+信息论统计下界 & \texttt{proof/12, 18, 23, 28} & \texttt{StatisticalMinimax.lean}, \texttt{r35} \\
+九类假设先验化与 RKHS & \texttt{proof/31} & \texttt{AprioriAssumptions.lean}, \texttt{r40} \\
+全库内核公理审计 & \texttt{lean/README.md} & \texttt{lean/GRPO.lean}, \texttt{r41\_lean\_verify\_all.py} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.8em}
+\begin{tcolorbox}[colback=blue!3!white,colframe=thmblue,arc=3pt,boxrule=0.7pt]
+  \centering
+  \textbf{结语：数学如何照亮一行工程代码}\\[4pt]
+  \small
+  把每道题的优势除以组内标准差，看似只是一行数值缩放技巧；\\
+  但只要把 $\sigma_q$ 视作策略的函数，非保守几何、奇异吹起、样本相变、随机超鞅与信息论下界\\
+  便自然凝聚成一套严谨的数学结构，并最终交由 Lean 4 内核完成零漏洞验证。
+\end{tcolorbox}
+
+\end{document}
