@@ -47,3 +47,12 @@ $$
   - [`proof/28-fa-statistical-minimax.md`](proof/28-fa-statistical-minimax.md)（定理 28.1–28.2：$|A|$-无关且 $G$-无关方差界、高维分辨率与 $d$-维 Assouad Minimax 下界）
   - [`goal/proof/w4-c2-extensions.md`](goal/proof/w4-c2-extensions.md)（推论 W4.1a：一般参数无记忆更新冻结导致 $\alpha>1$ 分布收敛不可能性）
 - **一键校验**：`python3 experiments/r36_fa_verify_all.py`（依次运行 `r28`, `r31`–`r35`, `r17_dag.py`，校验 FA 依赖拓扑无环、小数实证与全部 9 个冻结 `goal/` 文件 MD5）
+
+## 无限状态/上下文空间、先验充要判据与正向随机收敛主定理扩展索引
+
+- **总报告**：[`INFINITE_APRIORI_REPORT.md`](INFINITE_APRIORI_REPORT.md)（含无限空间推广、九类中间过程假设先验化对照表、反学习充要/最小见证判据与第三部分正向随机收敛主定理）
+- **证明文件**：
+  - [`proof/29-infinite-sign-law-apriori-iff.md`](proof/29-infinite-sign-law-apriori-iff.md)（定理 29.1–29.12：可分 Hilbert 与一般可测空间算子符号律、两类无限状态 MDP、$|\mathcal Q|$-无关紧 CV ReLU 充要阈值、反学习五重充要刻画、最小有限见证 $K_{\min}=r_{\rm eff}+1$、零 $\theta$ 先验锥/无穷远射线符号律、纯二值 $G\in\{2,3\}$ 精确免疫 vs $G\ge 4$ 相变与连续高斯/均匀解析相图）
+  - [`proof/30-positive-stochastic-rates-infinite-context.md`](proof/30-positive-stochastic-rates-infinite-context.md)（引理/定理 30.1–30.11：无限上下文小批量 $B$ 的 $\alpha>1$ 普适不可能性、样本 std 固定步长零噪声地板超鞅性与非渐近双侧 $\Theta(1/(\eta\sqrt{G-1}\,n))$ 包络、衰减步长总体 std 最优率 $\Theta(n^{-1})$ 统一、无限连续上下文三档间隔尾速率谱 $\Theta(t^{-1})/\Theta((\log t)^\nu/t)/\Theta(t^{-\nu/(\nu+2)})$ 与全局非渐近驻点界）
+  - [`proof/31-apriori-assumptions-infinite-basins-rkhs.md`](proof/31-apriori-assumptions-infinite-basins-rkhs.md)（引理/定理 31.1–31.13：九类中间假设全面先验化、NPG 全空间免球界、Lindeberg 条件 `(L)` 充要三分、对称池 SOS 恒等式与精确代数上确界 $\gamma_\infty=\sqrt{\frac{15+7\sqrt{7}}{32}}$、不可数分簇上下文尺度擦除盆地与 $\theta(0)=0$ 先验判据、无穷维 RKHS $\mathcal H_k$ 核积分符号律与免 $\mathcal U_{\rm col}$ 连续二元坍缩）
+- **一键校验**：`python3 experiments/r40_infinite_apriori_verify_all.py`（依次执行 `r36_fa_verify_all.py` 与 `r37`–`r39`，校验新旧全部 DAG 拓扑无环、冻结文件 MD5 与报告小数逐字对齐）

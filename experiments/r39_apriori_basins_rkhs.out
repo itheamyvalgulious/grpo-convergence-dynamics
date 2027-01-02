@@ -1,0 +1,52 @@
+==============================================================================
+SECTION S1: Purely A Priori Gradient-Relatedness, PL, W2.5' & Lindeberg (L)
+==============================================================================
+[S1a] Infinite-context NPG a priori bound: R_span=2.050000, c_prior=0.365854
+      Exact identity max_err=1.563e-13; Pop min(LHS/RHS)=1.339819 >= 1; Sample-Std (G=4, delta=0) min(LHS/RHS)=1.443890 >= 1 [PASS]
+[S1b] A priori Fisher sandwich: pi_min=0.05453, pi_max=0.65828, kappa_F_prior=26.2198, min_eig_slack=(1.05e-01, 4.23e-01) [PASS]
+      2,000 Kantorovich-Sylvester hyperbolic trials min_eig=8.418e-04 >= 0 [PASS]
+      2,000 Conic 2-Ray trials min_slack=3.523e-04 >= 0; sharpness witness (vartheta=pi/3, K_th=13.9282, kap=16) gives Q=-0.125000 < 0 [PASS]
+[S1c] A priori Compatible-Transfer PL (alpha=1/2): Delta_gap=0.47009, mu_gd_NPG=0.16011 (min_ratio=5.2094), mu_gd_Euc=0.04206 (min_ratio=15.1147) [PASS]
+[S1d] Exact log-space Lindeberg (L) test max|dM|/sqrt(<M>_n) at n=8000 (G=8, eta=0.02):
+      (S)-class (delta=0): ratio drops 0.1137 (n=1k) -> 0.0794 (n=8k), sum_eps=36.94 ~ log n [HOLDS]
+      (P)-class (delta=0.05): ratio drops 0.1962 (n=1k) -> 0.1566 (n=8k) (sqrt(<M>_n)=0.543) [HOLDS]
+      (P)-class (delta=0, exact log-space): median ratio stays O(1): 0.2369 (n=1k) -> 0.4405 (n=8k) > 0.30 (sqrt(<M>_n)=1.102) [GENUINE FAILURE VERIFIED]
+
+==============================================================================
+SECTION S2: Sharp Analysis of sqrt(1.05) & Infinite-Context Anti-Learning Basins
+==============================================================================
+[S2a] SymPy exact SOS identity (m=2..5) & 1D-reduction derivative -(1-w)^2*(2t(1-w)+3w)/2 verified (residual == 0) [PASS]
+[S2b] 50-digit interval constants:
+      gamma_star(2) = 7/(4*sqrt(3))          in [1.01036297108184508789101036587842554738330306472272203302175, 1.01036297108184508789101036587842554738330306472272203304215]
+      gamma_inf     = sqrt((15+7*sqrt(7))/32) in [1.02347843128000464554676377180088292509470290238581014300154, 1.02347843128000464554676377180088292509470290238581014304232]
+      old constant  = sqrt(1.05)              in [1.02469507659595983832210386805210519907350326634548329292845, 1.02469507659595983832210386805210519907350326634548329296924]
+      Pool comparison (old eps_crit^(a) with sqrt(1.05) vs new zero-opt algebraic Gamma_inf & exact-m Gamma_m):
+        K3_witness: old=0.414060 -> alg_Gamma_inf=0.415300 -> sharp_Gamma_m=0.426952
+        K4_wide   : old=0.573980 -> alg_Gamma_inf=0.576364 -> sharp_Gamma_m=0.580302
+        K4_sym    : old=0.202389 -> alg_Gamma_inf=0.236292 -> sharp_Gamma_m=0.236292
+        K5_wide   : old=0.374810 -> alg_Gamma_inf=0.390075 -> sharp_Gamma_m=0.391697
+        K5_sym    : old=0.281882 -> alg_Gamma_inf=0.311111 -> sharp_Gamma_m=0.311111
+[S2c] 5,000 random infinite-context Pop-Std (Delta_phi, Delta_b, wild R(q)) trials: max(|g - g_ref|/bound) = 0.011197 <= 1.0 [PASS]
+      3,000 random infinite-context Sample-Std trials: min(RHS - dot_bar_eps) = 8.563e-05 >= 0 [PASS]
+      [Zero-Init + Unbiased Pop-Std ODE from theta(0)=0]: bar_eps(0)=0.666667 < eps_crit=0.691609 -> bar_eps(2000)=9.962e-06, t^2*eps=39.85, J drops 2.0600 -> 0.1800 [PASS]
+      [Zero-Init Sample-Std Beyond-(H) ODE]: mu=[0.36 0.22 0.21 0.21], eps1_samp=0.069214, beta_thresh=3.6974
+        From theta(0)=0 (bar_eps(0)=0.064234) -> bar_eps(3000)=9.996764e-04 <= 1/t_UB=1.777594e-02 [PASS]
+      [Delta_phi>0 Unbounded-theta Bifurcation Certificate]: th*=[2.35528 2.35528], ||F(th*)||_2=1.228e-13, trapped at anti-learning floor eps*=[0.000591, 0.004904, 0.004904] > 0 [PASS]
+
+==============================================================================
+SECTION S3: Infinite-Dimensional RKHS Policy Flow & Zero-Init Binary Collapse
+==============================================================================
+[S3a] Gaussian RBF RKHS (d=inf, Q=[-1,1], A=[-1,1], ell=0.8, ell_A=0.6):
+      I1=0.8876097870, I_cross=0.4809079540, gamma_A=0.2765885395, crit mu+/mu-=1.845696
+      At mu=(0.75,0.25), R=(1.0,20.0): exact Q^{H_k}(0) = -0.03410734 < 0
+      Vanishing-bandwidth limit ell=0.0001: Q/(sqrt(2pi)*ell) = 0.217040 -> 0.217077 > 0 [PASS]
+      RKHS PDE trajectory from f_0==0: dJ/dt|_0=-0.03410734 (err=4.16e-17), J(0)=0.0 -> J(8.0)=-0.216161 (initial anti-learning drop confirmed!) [PASS]
+[S3b] Infinite-series Cosine/Sobolev Mercer RKHS: I1=1+alpha*pi^2/24=1.2056167584, Ic=1-alpha*pi^2/24=0.7943832416 (series_err=0.00e+00, quad_err=8.41e-09), Q(0)=-0.112904 < 0 [PASS]
+[S3c] Cont-context Binary Collapse Case (i) (|g12|=0.6 < g_ii=1, theta(0)=0 OUTSIDE U_col: tildeJ(0)=1.6640 < thresh=1.6650): z(20000)=[10.8664 13.0026] -> (+inf,+inf) [PASS]
+      Case (ii-a) (G_Psi=[[10,-3],[-3,1]], theta(0)=0 a priori bound 2.3196 > thresh=1.6650): z(20000)=[7.2869 8.0388] -> (+inf,+inf) [PASS]
+      Case (ii-b) (True opt theta*_J closed-form z_lb=[2.8245 3.853 ] <= z*_J=[3.0246 4.0533], tJ_lb=2.6743 > thresh=1.6650): J drops 1.25361 -> 1.16313 [PASS]
+      Case (ii-c) (Sharpness escape witness for [[10,-3],[-3,1]] when tJ(0)=1.6208 < 1.6650): z(0)=[0,0] -> z(20000)=[-28.7755   9.5954] (opposite-sign escape!) [PASS]
+
+==============================================================================
+ALL P3 VERIFICATION CHECKS PASSED SUCCESSFULLY (EXIT 0)
+==============================================================================
