@@ -29,3 +29,6 @@ experiments/rlvr/results_colab/
 # Downloaded papers / literature (kept locally)
 literature/
 paths/path-E/papers/
+
+# Lean 4 build artifacts & downloaded packages
+lean/.lake/

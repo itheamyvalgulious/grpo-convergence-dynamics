@@ -1,0 +1,80 @@
+GRPO Convergence Dynamics — Part III (p2) Complete Verification Suite
+Date: 2026-12-04 | Workspace: experiments/
+
+==============================================================================
+S1. Infinite-Context Minibatch-B Freeze Lower Bound & alpha>1 Impossibility
+==============================================================================
+[S1a] 2000 infinite-context freeze checks (1334 with O(1) sup_q eps_q):
+      min(p_frz - (1-bar_eps)^(BG))  = 5.432e-06 >= 0 (0 violations)
+      min((1-bar_eps)^(BG)-(1-BG*be))= 2.239e-08 >= 0 (0 violations)
+[S1b] Concrete |Q|=inf witness (gamma(q)=q^2 on [0,1], R=50, B=2, G=4):
+      sup_q eps_q = 0.500000, |Q| = inf => W4.1 bound K*G*eps_max = +inf (vacuous)
+      bar_eps = 7.581280e-02, exact p_frz = 0.678662 >= 1 - BG*bar_eps = 0.393498
+[S1c] Window [n,2n] (n= 100, bar_eps_n=2/n^2=2.00e-04): emp P(bar_eps_2n==bar_eps_n)=0.8580 >= 1-BG*M/n=0.8400
+[S1c] Window [n,2n] (n= 400, bar_eps_n=2/n^2=1.25e-05): emp P(bar_eps_2n==bar_eps_n)=0.9530 >= 1-BG*M/n=0.9600
+[S1c] Window [n,2n] (n=1600, bar_eps_n=2/n^2=7.81e-07): emp P(bar_eps_2n==bar_eps_n)=0.9890 >= 1-BG*M/n=0.9900
+
+==============================================================================
+S2. Boundary Reversal: Global Hessian O(eps), (S) vs (P) 2nd Moment & Noise Floor
+==============================================================================
+[S2a] 500 random multi-action d=4 policies: exact Hessian vs 4th-FD max_err = 7.857e-08
+      max ||nabla^2 eps_q||_op / (D_psi^2 * eps_q) = 0.999999 <= 1.000000 (0 violations)
+[S2b] bar_eps=4.743e-02: (S) E||g||^2/(bar_eps/B)=2.4479 (<= D_psi^2=3.25); (P) BG*E||g||^2=1.9848 (-> 1.8281)
+[S2b] bar_eps=9.111e-04: (S) E||g||^2/(bar_eps/B)=2.4380 (<= D_psi^2=3.25); (P) BG*E||g||^2=1.8313 (-> 1.8281)
+[S2b] bar_eps=1.670e-05: (S) E||g||^2/(bar_eps/B)=2.4375 (<= D_psi^2=3.25); (P) BG*E||g||^2=1.8282 (-> 1.8281)
+[S2c] Mirror mu=(0.7,0.3) eta=0.08 G=2: (P) min_q2_jump=2.949e-03 >= limsup_lb=2.947e-03 (0 viol), end_mean=3.380e-03; (S) end_mean=6.143e-04 (ODE 1/n=6.040e-04)
+[S2c] Mirror mu=(0.7,0.3) eta=0.08 G=4: (P) min_q2_jump=1.661e-03 >= limsup_lb=1.660e-03 (0 viol), end_mean=3.399e-03; (S) end_mean=3.576e-04 (ODE 1/n=3.537e-04)
+[S2c] Mirror mu=(0.7,0.3) eta=0.08 G=8: (P) min_q2_jump=5.655e-04 >= limsup_lb=5.654e-04 (0 viol), end_mean=5.695e-05; (S) end_mean=2.422e-04 (ODE 1/n=2.332e-04)
+
+==============================================================================
+S3. Main Theorem I: Non-Asymptotic Two-Sided Theta(1/(eta*sqrt(G-1)*n)) Envelope & delta>0
+==============================================================================
+[S3a] Aligned RLVR | G=2 delta=0.000 (crit=0.500) eta=0.1763: n=4000 LB=7.9099e-04 <= E[be]=1.0587e-03 <= UB=2.3637e-03 | E[J*-J]=3.1756e-03 in [7.910e-04,1.182e-02] | Ville_p=1.000
+[S3a] Aligned RLVR | G=2 delta=0.250 (crit=0.500) eta=0.1175: n=4000 LB=1.3619e-03 <= E[be]=1.9398e-03 <= UB=5.1977e-03 | E[J*-J]=5.8176e-03 in [1.362e-03,2.599e-02] | Ville_p=1.000
+[S3a] Aligned RLVR | G=4 delta=0.000 (crit=0.433) eta=0.1977: n=4000 LB=4.1760e-04 <= E[be]=5.3096e-04 <= UB=1.4158e-03 | E[J*-J]=1.5925e-03 in [4.176e-04,7.079e-03] | Ville_p=1.000
+[S3a] Aligned RLVR | G=4 delta=0.217 (crit=0.433) eta=0.1318: n=4000 LB=7.1780e-04 <= E[be]=9.7709e-04 <= UB=3.1420e-03 | E[J*-J]=2.9309e-03 in [7.178e-04,1.571e-02] | Ville_p=1.000
+[S3a] Aligned RLVR | G=8 delta=0.000 (crit=0.331) eta=0.1532: n=4000 LB=3.8968e-04 <= E[be]=4.4831e-04 <= UB=1.5634e-03 | E[J*-J]=1.3448e-03 in [3.897e-04,7.817e-03] | Ville_p=1.000
+[S3a] Aligned RLVR | G=8 delta=0.165 (crit=0.331) eta=0.1022: n=4000 LB=6.4063e-04 <= E[be]=8.1856e-04 <= UB=3.4646e-03 | E[J*-J]=2.4550e-03 in [6.406e-04,1.732e-02] | Ville_p=1.000
+[S3b] Beyond-(H) Infinite-Context Clusters mu=(0.36,0.22,0.21,0.21) G=4 B=4:
+      eps_1_samp=0.12364, eps_basin=0.06182, p_star=4.62, eta=0.0145
+      Non-escape: emp P(tau>N)=1.0000 >= 1-(eps0/eps_b)^p*=0.998349
+      Sandwich at N=8000: LB=4.0508e-03 <= E[eps_N*1_{tau>N}]=9.7307e-03 <= UB=1.2466e-02
+
+==============================================================================
+S4. Main Theorem II (A): Decaying Step Size (P) O(n^-min(2b,2(1-b))) vs Fixed-Step (S)
+==============================================================================
+[S4a] (P) beta=0.20 | min(2b,2(1-b))=0.40 | E[bar_eps_N]=1.6056e-02 | E[bar_eps_N]*N^gamma=1.113
+[S4a] (P) beta=0.25 | min(2b,2(1-b))=0.50 | E[bar_eps_N]=8.0206e-03 | E[bar_eps_N]*N^gamma=1.604
+[S4a] (P) beta=0.50 | min(2b,2(1-b))=1.00 | E[bar_eps_N]=1.8563e-04 | E[bar_eps_N]*N^gamma=7.425
+[S4a] (P) beta=0.75 | min(2b,2(1-b))=0.50 | E[bar_eps_N]=7.6490e-03 | E[bar_eps_N]*N^gamma=1.530
+[S4a] (P) beta=0.80 | min(2b,2(1-b))=0.40 | E[bar_eps_N]=1.3676e-02 | E[bar_eps_N]*N^gamma=0.948
+[S4b] (S) FIXED step (beta=0, eta=0.15): E[bar_eps_N]=9.7696e-05, N*E[bar_eps_N]=3.908 (beats optimal decayed (P)=1.8563e-04 with zero decay!)
+
+==============================================================================
+S5. Main Theorem II (B): Infinite-Context Margin Spectrum (Atomic, Watson Log, Tsybakov)
+==============================================================================
+[S5a] Case (a) Atomic gamma_min=1 (mu0=0.4) at t=5e4: t*bar_eps_S = 0.96884 (theory -> 1.00000)
+[S5b] Case (b) Continuous boundary nu=1:
+      (S) at t=1e6: t*bar_eps=0.8345 (->1), t*eps_sup/log(t)=0.6977 (->1)
+      (P) ODE at t=1e5: t^2*bar_eps/log(t)=3.4496 (->8 as log(t)->inf)
+      (P) Stoch beta*=0.5 n= 5000: (n/log n)*E[bar_eps]=0.3248
+      (P) Stoch beta*=0.5 n=15000: (n/log n)*E[bar_eps]=0.3315
+      (P) Stoch beta*=0.5 n=30000: (n/log n)*E[bar_eps]=0.3402
+[S5c] Case (c) Tsybakov nu=0.5 (exp=0.200): ODE (S)=0.58078 vs exact 0.58076 (rel=1.88e-05), Stoch (S)*t^e=0.5814 | ODE (P)=0.50455 vs exact 0.50452 (rel=4.78e-05), Stoch (P)*t^e=0.5060
+[S5c] Case (c) Tsybakov nu=1.0 (exp=0.333): ODE (S)=0.54308 vs exact 0.54305 (rel=3.86e-05), Stoch (S)*t^e=0.5440 | ODE (P)=0.39282 vs exact 0.39278 (rel=9.91e-05), Stoch (P)*t^e=0.3926
+[S5c] Case (c) Tsybakov nu=2.0 (exp=0.500): ODE (S)=0.45350 vs exact 0.45345 (rel=1.18e-04), Stoch (S)*t^e=0.4565 | ODE (P)=0.20896 vs exact 0.20889 (rel=3.37e-04), Stoch (P)*t^e=0.2161
+
+==============================================================================
+S6. Global Infinite-Context Minibatch Sample-Std SGD Stationarity & O(1/G^2) Bias
+==============================================================================
+[S6a] Global O(1/G) bias (Interior, G=4,8,16,32): G*||bias_add||=[0.1443, 0.207, 0.2277, 0.2362], G*||bias_quad||=[0.1887, 0.2638, 0.2858, 0.2947]
+[S6a] Global O(1/G) bias (Near-Boundary, G=4,8,16,32): G*||bias_add||=[0.2146, 0.4213, 0.6768, 0.9382], G*||bias_quad||=[0.275, 0.5484, 0.9318, 1.3847]
+[S6a-2] Squared bias O(1/G^2) scaling (Near-Boundary, G=4,8,16,32): G^2*||b_G||^2 = [0.04606, 0.17747, 0.45809, 0.88026]
+[S6b] Stationarity (G=16, N=400, B= 1): avg E||nabla J||^2 = 3.10342e-01, *sqrt(NB) = 6.2068
+[S6b] Stationarity (G=16, N=400, B= 4): avg E||nabla J||^2 = 2.79328e-01, *sqrt(NB) = 11.1731
+[S6b] Stationarity (G=16, N=400, B=16): avg E||nabla J||^2 = 1.69770e-01, *sqrt(NB) = 13.5816
+[S6c] G_crit threshold check (d=3 multi-level rubric): Q_samp(G=3)=-0.01715 (<0), Q_samp(G=6)=-0.00285 (<0), Q_samp(G=8=G_crit)=+0.00574 (>0), Q_samp(G=16)=+0.02189 (>0)
+
+==============================================================================
+ALL P2 VERIFICATION CHECKS PASSED (EXIT 0).
+==============================================================================

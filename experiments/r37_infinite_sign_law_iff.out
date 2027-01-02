@@ -1,0 +1,60 @@
+==============================================================================
+S1. Infinite-Context Operator Sign Law, MDP Reductions & Tight CV Bound
+==============================================================================
+[S1.1] Symbolic c-free hyperbolic polarization residual = 0
+[S1.2] Continuous Beta(2,3) context + D=32 Hilbert space: Q_direct = -0.013251057782, |Q_direct-Q_kernel| = 2.08e-17, |Q_direct-Q_cov| = 1.32e-16
+[S1.3] Aligned-gradient counterexample to signed PSD (u_1 = u_2, sigma=(1,4)): lambda(S) = [-0.415476, 5.415476] (< 0 despite Q(mu) > 0 for all mu!)
+[S1.4] Continuous-state outcome MDP (H=2, shared theta): ||E[S^tr]||=3.74e-16, ||E[S_0 S_1^T]||=2.79e-17, ||F^tr - sum E[F_t]||=5.72e-15, ||grad_score - grad_FD||=4.89e-10
+[S1.5] Discounted MDP (|r(s,a)|<=1 everywhere, gamma=0.9): active state stds = [0.8165, 0.8165, 8.1650], d_vis[0:3] = [0.1786, 0.1071, 0.0714], dot_J_gamma = -0.08808929 < 0, |direct - op| = 3.33e-13
+[S1.6] CV Safety Bound Tightness: Skewed continuous family tau_bound = 0.264575 (z_max=1.000 < 4.286), at CV=0.284575 (min sigma=0.7490>0) -> Q/kappa_G = -6.803361e-03 < 0; Gaussian Y~N(0.5,1): ReLU exact tau_crit = 0.50161480 vs CS lower bound = 0.50000000 (lam* = 2.43725715)
+==============================================================================
+S2. Anti-Learning IFF & Sharp Minimal Finite Support K_min(d) = d + 1
+==============================================================================
+[S2.1] Symbolic discriminant on d-point sub-simplex verified: Delta = X^2 - 2(3d+1)X + (d-1)^2
+[S2.2] d=2 (K_min=3): kappa_crit(d)=13.928203, at kappa=5.0: Q_(d+1)=-0.121212 < 0, while min_(|supp|<=d) Q = +0.250000 > 0
+[S2.2] d=3 (K_min=4): kappa_crit(d)=9.898979, at kappa=5.0: Q_(d+1)=-0.062500 < 0, while min_(|supp|<=d) Q = +0.090909 > 0
+[S2.2] d=4 (K_min=5): kappa_crit(d)=8.549704, at kappa=5.0: Q_(d+1)=-0.038095 < 0, while min_(|supp|<=d) Q = +0.040625 > 0
+[S2.2] d=5 (K_min=6): kappa_crit(d)=7.872983, at kappa=5.0: Q_(d+1)=-0.025641 < 0, while min_(|supp|<=d) Q = +0.022222 > 0
+[S2.3] LP witness reduction d=1: N=200 (Q=-0.678275) -> |supp(alpha*)| = 2 <= 2 (Q*=-0.969367 < 0)
+[S2.3] LP witness reduction d=2: N=200 (Q=-0.236960) -> |supp(alpha*)| = 3 <= 3 (Q*=-0.359191 < 0)
+[S2.3] LP witness reduction d=3: N=200 (Q=-0.116888) -> |supp(alpha*)| = 4 <= 4 (Q*=-0.199562 < 0)
+[S2.3] LP witness reduction d=4: N=200 (Q=-0.062764) -> |supp(alpha*)| = 5 <= 5 (Q*=-0.129046 < 0)
+==============================================================================
+S3. Purely Prior Softmax Cone Law & Ray-Asymptotic Sign Law
+==============================================================================
+[S3.1] Symbolic Cone-Angle variational gap tau(kappa)^2 - f(s) = -(u**2 + 1)*(s*u + s - u + 1)**2/((u + 1)**2*(s*u**2 - s - u**2 - 1)) >= 0
+[S3.2] Cone-angle tightness at kappa=9.0 (tan_crit=2.0000): tan(alpha)=1.9500 -> Q/kappa_G = +1.851563e-02
+[S3.2] Cone-angle tightness at kappa=9.0 (tan_crit=2.0000): tan(alpha)=2.0500 -> Q/kappa_G = -1.898437e-02
+[S3.3] Purely Prior Ray-Asymptotic Sign Law (continuous q~Unif[0,1]):
+       Prior coefficient <G_PG^prior, G_GRPO^prior> = -0.41521481 < 0
+       t= 6.0: Q(tv)/kappa_G = -5.228519e-05, e^(1.5*t)*Q(tv)/kappa_G = -0.42367129
+       t=10.0: Q(tv)/kappa_G = -1.270667e-07, e^(1.5*t)*Q(tv)/kappa_G = -0.41538336
+       t=14.0: Q(tv)/kappa_G = -3.148415e-10, e^(1.5*t)*Q(tv)/kappa_G = -0.41521790
+       t=18.0: Q(tv)/kappa_G = -7.804083e-13, e^(1.5*t)*Q(tv)/kappa_G = -0.41521487
+==============================================================================
+S4. Infinite-Context Binary RLVR: Prior IFFs, G>=4 Transition & Continuous Phase Diagrams
+==============================================================================
+[S4.1] Exact symbolic binary sample-std identity G=2: omega_2(p) = 1 * p*(1-p) (residual=0)
+[S4.1] Exact symbolic binary sample-std identity G=3: omega_3(p) = sqrt(2) * p*(1-p) (residual=0)
+[S4.2] Exact symbolic G=4 onset of distortion: omega_4(p) = sqrt(3)*p(1-p) - (2*sqrt(3)-3)*(p(1-p))^2
+[S4.3] Continuous Gaussian RLVR Collapse Band (B=4.0, s=1.2, mu=(0.9,0.1)): theta*_J = 4.421208, J(theta*_J) = 0.921443 > J(+inf)=0.900000, min_theta dJ_tilde/dtheta = +8.756076e-06 > 0 (escapes to +inf!)
+[S4.4] Zero-Mean Heteroscedastic Gaussian Collapse (m_+=m_-=0, s_+=0.5, s_-=3.0, rho=0.1 in (0.01259, 0.33496]): theta*_J = 6.155916, J* = 0.910504 > 0.909091, min dJ_tilde = +2.987013e-05 > 0
+[S4.5] Continuous Uniform RLVR Collapse Band (B=4.0, a=2.0, mu=(0.9,0.1)): theta*_J = 4.375320, J* = 0.923267 > 0.900000, min dJ_tilde = +8.595051e-06 > 0
+[S4.6] Finite-G Sample-Std Poisson Asymptotic Law: theoretical c* = -0.22709233
+       G=     2: theta*_G =  3.573337, theta*_G - log(G) = +2.88018994 (p_2(theta*_G) = 0.605077)
+       G=     3: theta*_G =  3.573337, theta*_G - log(G) = +2.47472484 (p_2(theta*_G) = 0.605077)
+       G=     4: theta*_G =  3.625850, theta*_G - log(G) = +2.23955517 (p_2(theta*_G) = 0.592461)
+       G=     8: theta*_G =  3.871334, theta*_G - log(G) = +1.79189198 (p_2(theta*_G) = 0.532122)
+       G=    16: theta*_G =  4.199574, theta*_G - log(G) = +1.42698480 (p_2(theta*_G) = 0.450272)
+       G=    64: theta*_G =  4.947465, theta*_G - log(G) = +0.78858225 (p_2(theta*_G) = 0.279395)
+       G=   256: theta*_G =  5.836940, theta*_G - log(G) = +0.29176263 (p_2(theta*_G) = 0.137414)
+       G=  1024: theta*_G =  6.909853, theta*_G - log(G) = -0.02161924 (p_2(theta*_G) = 0.051669)
+       G=  4096: theta*_G =  8.154128, theta*_G - log(G) = -0.16363812 (p_2(theta*_G) = 0.015457)
+       G= 16384: theta*_G =  9.493974, theta*_G - log(G) = -0.21008676 (p_2(theta*_G) = 0.004095)
+       G= 65536: theta*_G = 10.867596, theta*_G - log(G) = -0.22275938 (p_2(theta*_G) = 0.001040)
+       G=262144: theta*_G = 12.250645, theta*_G - log(G) = -0.22600381 (p_2(theta*_G) = 0.000261)
+[S4.7] Equatorial Kernel Moment Ratios M_2/M_0: PG = pi^2/3 = 3.289868, G=2: 3.289868, G=3: 3.289868, G=4: 3.383360, G=8: 3.791418, G=16: 4.339567, Pop GRPO = pi^2 = 9.869604
+[S4.8] Zero-Crossing Gaussian Feature Escape (X~N(0.5,1), v(0)=2.5, -v'(0)=3.0203 in (2.8949, 3.1457)): theta*_J = 28.123503 (J'(theta*_J)=+2.7e-20, J*=0.69147607 > J(+inf)=0.69146246), at t=80: t^3*J'(t)=-0.03833 (asymp -0.04414 < 0), t^3*J'_G=8(t)=+0.10561 (asymp +0.09269 > 0), t^3*J'_pop(t)=+3.51971 (asymp +3.50006 > 0)
+==============================================================================
+ALL VERIFICATION CHECKS IN S1-S4 PASSED WITH ZERO ERRORS (EXIT 0)
+==============================================================================

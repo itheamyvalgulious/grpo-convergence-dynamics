@@ -1,0 +1,29 @@
+==============================================================================
+1. Running Full `lake build` on Lean 4 Formalization (`lean/`)
+==============================================================================
+Build completed successfully (3508 jobs).
+  [PASS] `lake build` succeeded with exit code 0.
+
+==============================================================================
+2. Source Audit & Public Theorem/Lemma Extraction Across All 8 Modules
+==============================================================================
+  [PASS] Prelude             :   114 lines |  10 defs/structures |   8 public theorems/lemmas | 0 sorry
+  [PASS] SignLaw             :  1644 lines |  20 defs/structures |  58 public theorems/lemmas | 0 sorry
+  [PASS] SafetyCone          :  1648 lines |  11 defs/structures |  33 public theorems/lemmas | 0 sorry
+  [PASS] SampleBias          :  2645 lines |  50 defs/structures |  59 public theorems/lemmas | 0 sorry
+  [PASS] BoundaryBasins      :  2805 lines |  32 defs/structures |  24 public theorems/lemmas | 0 sorry
+  [PASS] StochasticRates     :  2244 lines |   3 defs/structures |  46 public theorems/lemmas | 0 sorry
+  [PASS] StatisticalMinimax  :  2051 lines |  34 defs/structures |  63 public theorems/lemmas | 0 sorry
+  [PASS] AprioriAssumptions  :  3120 lines |  11 defs/structures |  48 public theorems/lemmas | 0 sorry
+------------------------------------------------------------------------------
+  TOTAL: 16281 lines | 171 definitions/structures | 339 public theorems/lemmas
+
+==============================================================================
+3. Lean 4 Kernel `#print axioms` Audit on All 339 Theorems/Lemmas
+==============================================================================
+  [PASS] Audited 339/339 public theorems/lemmas in Lean 4 kernel.
+  [PASS] Pure axiom-free constructive theorems : 0
+  [PASS] Classical foundation axioms observed  : ['Classical.choice', 'Quot.sound', 'propext']
+  [PASS] Zero `sorryAx`, zero `ofReduceBool`, zero custom axioms.
+
+ALL R41 LEAN 4 KERNEL & AXIOM VERIFICATION CHECKS PASSED (exit 0).

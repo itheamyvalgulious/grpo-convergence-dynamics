@@ -1,0 +1,11 @@
+name = "grpo_formalization"
+version = "0.1.0"
+defaultTargets = ["GRPO"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "GRPO"
